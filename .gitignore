@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Runtime data (generated at runtime, not to be committed)
+output/*.json
+mindcore_status.json
+data/personality_weights.npy
+
+# Environment
+.env
+venv/
+.venv/
+test_env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Archives
+*.zip
+*.tar.gz
+
+# Node (js_bridge)
+node_modules/

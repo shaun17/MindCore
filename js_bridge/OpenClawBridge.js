@@ -1,0 +1,113 @@
+/**
+ * OpenClawBridge.js — The Integration Master Script
+ * 
+ * Ties together the Python Mind Engine outputs and the local OpenClaw Gateway.
+ * It listens for 'autonomous_thought' events from MindObserver,
+ * formats them as a System Prompt injection, and delegates to OpenClaw.
+ * 
+ * All Telegram communication goes through OpenClaw CLI — we never touch
+ * the Telegram Bot API directly, to avoid conflicts.
+ */
+
+const { spawn } = require('child_process');
+const MindObserver = require('./MindObserver');
+const SensorWriter = require('./SensorWriter');
+
+// Configuration for OpenClaw integration
+const TARGET_PHONE_OR_GROUP = process.env.OPENCLAW_TARGET || '+1234567890';
+const MOCK_MODE = process.env.MOCK_MODE === 'true';
+
+class OpenClawBridge {
+    constructor() {
+        this.observer = new MindObserver();
+        this.sensor = new SensorWriter();
+
+        // Listen for new thoughts from the Python Subconscious
+        this.observer.on('autonomous_thought', (thoughtData) => {
+            this.handleAutonomousThought(thoughtData);
+        });
+    }
+
+    start() {
+        console.log("=========================================================");
+        console.log("  🌉 Mind Engine <-> OpenClaw Bridge Activated");
+        console.log(`  Mock Mode: ${MOCK_MODE ? "ON (Console Only)" : "OFF (Will call openclaw CLI)"}`);
+        console.log("=========================================================\n");
+
+        this.observer.start();
+
+        // Example: simulate user interaction on start to clear loneliness
+        this.sensor.recordUserInteraction();
+    }
+
+    stop() {
+        this.observer.stop();
+        console.log("[Bridge] 🛑 Bridge Shutdown.");
+    }
+
+    handleAutonomousThought(thought) {
+        const intensityName = thought.intensity_level ? thought.intensity_level.level_name : "unknown";
+        const prompt = thought.system_prompt_injection || "No prompt generated.";
+
+        console.log(`\n[Bridge] 🧠 RECEIVED AUTONOMOUS THOUGHT!`);
+        console.log(`   Intensity: [${intensityName.toUpperCase()}]`);
+        console.log(`   Internal State Payload: \n${prompt}\n`);
+
+        if (MOCK_MODE) {
+            console.log(`[Bridge-Mock] Would have sent to OpenClaw: \n${prompt}`);
+            return;
+        }
+
+        this.sendToOpenClaw(prompt);
+    }
+
+    sendToOpenClaw(message) {
+        // We wrap the internal state in a directive so the LLM knows it's an internal feeling,
+        // not a user chatting with it.
+        const wrappedMessage = `[SYSTEM: The following is your current internal state from your Subconscious Engine. Please react to this and express yourself autonomously in character.]\n\n${message}`;
+
+        console.log(`[OpenClaw] 🚀 Dispatching to Gateway...`);
+
+        const openclawCommand = process.env.OPENCLAW_COMMAND || 'openclaw';
+
+        const args = [
+            'agent',
+            '--channel', 'telegram',
+            '--to', TARGET_PHONE_OR_GROUP,
+            '--message', wrappedMessage,
+            '--deliver'
+        ];
+
+        // Spawn the CLI directly. Ensure we do NOT use shell: true so that complex text args with linebreaks don't break bash parsing.
+        const child = spawn(openclawCommand, args, { stdio: 'inherit' });
+
+        child.on('error', (err) => {
+            console.error(`[OpenClaw] ❌ Failed to start subprocess:`, err);
+        });
+
+        child.on('exit', (code) => {
+            if (code === 0) {
+                console.log(`[OpenClaw] ✅ Successfully pushed autonomous message.`);
+                // Reset interaction timer since we just "spoke"
+                this.sensor.recordUserInteraction();
+            } else {
+                console.error(`[OpenClaw] ⚠️ Exited with code ${code}. Check if Gateway is running or Target is correct.`);
+            }
+        });
+    }
+}
+
+// Run the bridge directly if executed via Node
+if (require.main === module) {
+    const bridge = new OpenClawBridge();
+
+    // Handle graceful shutdown
+    process.on('SIGINT', () => {
+        bridge.stop();
+        process.exit();
+    });
+
+    bridge.start();
+}
+
+module.exports = OpenClawBridge;
