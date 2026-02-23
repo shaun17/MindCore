@@ -1,102 +1,104 @@
 # 🧠 MindCore — Biomimetic Subconscious Engine
 
-> 仿生潜意识心智引擎：让 AI 拥有像人类一样的自发念头、情绪底色和随机冲动。
+> Give your AI agent autonomous thoughts, emotions, and spontaneous impulses — just like a human mind.
 
-MindCore 是一个独立运行的后台「潜意识引擎」。它不依赖用户输入，而是**每秒自主掷骰子**，模拟人类大脑中随机涌现的念头（"想喝奶茶"、"好无聊想刷手机"、"突然想找人聊天"）。
+MindCore is a standalone background daemon that simulates a **subconscious mind**. It doesn't wait for user input — instead, it **rolls dice every second**, modeling the random emergence of thoughts like *"I want milk tea"*, *"I'm bored, let me scroll my phone"*, or *"I suddenly want to chat with someone"*.
 
-当某个念头的概率积累到突破阈值时，引擎会输出一个 JSON 信号，告诉你的 AI Agent：**"我现在有话想说了。"**
+When a thought's probability accumulates past the firing threshold, the engine outputs a JSON signal telling your AI Agent: **"I have something to say."**
 
-## ✨ 核心特性
+[🇨🇳 中文版 README](./README_CN.md)
 
-- **5 层仿生架构**：噪声层 → 感知层 → 冲动层 → 性格闸门 → 输出模板
-- **150 个日常冲动**：从"想喝咖啡"到"想发呆"，覆盖 9 大类真实人类行为
-- **随机而非定时**：基于粉红噪声 + Hawkes 过程 + sigmoid 概率的随机触发，不是机械的定时器
-- **昼夜节律**：真实时钟驱动的饥饿/口渴/睡眠波动
-- **短期记忆**：5 槽 FIFO 对话缓冲，话题关键词自动影响冲动倾向（2 小时指数衰减）
-- **心境底色**：mood_valence 持续影响正/负面冲动的触发概率
-- **可调频率**：`BURST_BASE_OFFSET` 一个参数控制整体活跃度
+## ✨ Key Features
 
-## 🎯 使用场景
+- **5-Layer Biomimetic Architecture**: Noise → Sensors → Impulses → Personality Gate → Output
+- **150 Daily Impulses**: From "want coffee" to "want to zone out", covering 9 categories of real human behavior
+- **Stochastic, Not Scheduled**: Powered by Pink Noise + Hawkes Process + Sigmoid probability — not a mechanical timer
+- **Circadian Rhythms**: Real clock-driven hunger/thirst/sleep cycles
+- **Short-Term Memory**: 5-slot FIFO conversation buffer; topic keywords automatically influence impulse tendencies (2-hour exponential decay)
+- **Mood Baseline**: `mood_valence` continuously modulates positive/negative impulse firing probability
+- **Tunable Frequency**: A single `BURST_BASE_OFFSET` parameter controls overall activity level
 
-MindCore 目前主要设计用于 **情绪陪伴**。它不会帮你写代码、发邮件或者管理日程——但它会让你的 AI Agent 变成一个**有温度的、会主动找你聊天的朋友**，而不是一个冷冰冰的等命令的工具。
+## 🎯 Use Cases
 
-除此之外，由于底层架构是完全模块化和随机驱动的，你还可以：
+MindCore is primarily designed for **emotional companionship**. It won't write code, send emails, or manage your calendar — but it will turn your AI Agent into a **warm, proactive friend** that initiates conversation on its own, rather than a cold tool waiting for commands.
 
-- 🧩 **自定义层级**：修改 Layer 1 的传感器、Layer 2 的冲动库、Layer 3 的性格权重，让引擎学习去做特定的事情（比如定时提醒、情境感知推送等）
-- 🎭 **塑造独特性格**：通过调整 `personality_weights`，让你的 Agent 拥有自己的性格倾向，并且可以通过强化学习进行微调（比如让它变得更活泼、更内向、更爱吐槽）
-- 🔌 **接入任何 Agent 框架**：虽然目前主要为 [OpenClaw](https://openclaw.ai) 设计，但引擎的输出是标准 JSON，理论上可以对接任何支持外部信号注入的 AI Agent
+Beyond that, since the underlying architecture is fully modular and stochastically driven, you can also:
 
-> 💡 **核心原理**：MindCore 的底层是**纯随机的**——粉红噪声提供长程波动，Hawkes 过程制造连锁反应，sigmoid 函数将噪声转化为概率，最后掷骰子决定哪个念头冒出来。没有预设脚本，没有固定套路，每一次「灵光一闪」都是独一无二的。
+- 🧩 **Customize Layers**: Modify Layer 1 sensors, Layer 2 impulse library, or Layer 3 personality weights to make the engine learn specific behaviors (e.g., contextual reminders, situational awareness, etc.)
+- 🎭 **Shape Unique Personalities**: Adjust `personality_weights` to give your Agent its own personality traits, fine-tunable via reinforcement learning (e.g., make it more outgoing, more introverted, or more sarcastic)
+- 🔌 **Plug Into Any Agent Framework**: While primarily designed for [OpenClaw](https://openclaw.ai), the engine outputs standard JSON — theoretically compatible with any AI Agent that supports external signal injection
 
-## 📐 架构概览
+> 💡 **Core Principle**: MindCore's foundation is **purely stochastic** — Pink Noise provides long-range fluctuations, Hawkes Process creates chain reactions, a Sigmoid function converts noise into probability, and finally a dice roll determines which thought emerges. No scripts. No fixed routines. Every single "spark of inspiration" is unique.
+
+## 📐 Architecture Overview
 
 ```
-Layer 0: 噪声发生器 (3000 节点)
-    ├── 粉红噪声 (1/f，长程相关性)
-    ├── Ornstein-Uhlenbeck (生理基线波动)
-    ├── Hawkes 过程 (情绪连锁反应)
-    └── 马尔可夫链 (离散潜意识状态)
+Layer 0: Noise Generators (3000 nodes)
+    ├── Pink Noise (1/f, long-range correlation)
+    ├── Ornstein-Uhlenbeck (physiological baseline fluctuation)
+    ├── Hawkes Process (emotional chain reaction)
+    └── Markov Chain (discrete subconscious states)
          ↓
-Layer 1: 感知层 (150 传感器)
-    ├── 身体状态 (饥饿/疲劳/生理节律)
-    ├── 环境感知 (时间/天气/噪音)
-    └── 社交上下文 (互动/冷落/在线状态)
+Layer 1: Sensor Layer (150 sensors)
+    ├── Body State (hunger/fatigue/biological rhythms)
+    ├── Environment (time/weather/noise)
+    └── Social Context (interaction/neglect/online status)
          ↓
-Layer 2: 冲动涌现 (150 冲动节点)
-    ├── Synapse Matrix (感知→冲动映射)
-    ├── Sigmoid 概率转换
-    ├── 心境调制 + 时段权重
-    └── 掷骰子 → 随机触发！
+Layer 2: Impulse Emergence (150 impulse nodes)
+    ├── Synapse Matrix (sensor → impulse mapping)
+    ├── Sigmoid Probability Transform
+    ├── Mood Modulation + Time-Period Weights
+    └── Dice Roll → Random Firing!
          ↓
-Layer 3: 性格闸门 (Softmax 采样)
-    ├── 可学习的性格权重
-    ├── 短期记忆话题加权
-    └── 选出胜出的 1~2 个冲动
+Layer 3: Personality Gate (Softmax Sampling)
+    ├── Learnable Personality Weights
+    ├── Short-Term Memory Topic Boost
+    └── Select winning 1-2 impulses
          ↓
-Layer 4: 输出模板
-    └── 生成 JSON → 落盘到 output/
+Layer 4: Output Template
+    └── Generate JSON → Write to output/
 ```
 
-详细架构请见 [ARCHITECTURE.md](./ARCHITECTURE.md)。
+For detailed architecture, see [ARCHITECTURE.md](./ARCHITECTURE.md).
 
-## 🚀 快速开始
+## 🚀 Quick Start
 
-### 1. 安装依赖
+### 1. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-> 需要 Python 3.8+。首次运行会自动下载 `all-MiniLM-L6-v2` 本地 NLP 模型（~80MB），用于自动生成突触矩阵。
+> Requires Python 3.8+. On first run, it will automatically download the `all-MiniLM-L6-v2` local NLP model (~80MB) for auto-generating the synapse matrix.
 
-### 2. 初始化数据
+### 2. Initialize Data
 
-数据文件已包含在 `data/` 目录中，可以直接使用。如需重置为默认状态，参考 `data/` 下的 JSON 文件格式。
+Data files are included in the `data/` directory and ready to use out of the box. To reset to defaults, refer to the JSON file formats under `data/`.
 
-### 3. 启动引擎
+### 3. Start the Engine
 
 ```bash
 python3 engine_supervisor.py
 ```
 
-引擎将以 1 秒/Tick 的频率持续运行。当冲动突破阈值时，会在 `output/` 目录生成 JSON 文件。
+The engine runs at 1 Tick/second continuously. When an impulse breaches the threshold, a JSON file is generated in the `output/` directory.
 
-### 4. 接入 OpenClaw
+### 4. Connect to OpenClaw
 
-MindCore 通过 `js_bridge/` 与 [OpenClaw](https://openclaw.ai) 集成：
+MindCore integrates with [OpenClaw](https://openclaw.ai) via the `js_bridge/`:
 
 ```bash
-# 设置环境变量
+# Set environment variables
 export OPENCLAW_TARGET=<your_telegram_chat_id>
 export OPENCLAW_COMMAND=openclaw
 
-# 启动桥接
+# Start the bridge
 node js_bridge/OpenClawBridge.js
 ```
 
-桥接程序会监听 `output/` 目录，当引擎产生冲动时，自动调用 `openclaw agent --deliver` 将念头注入 Agent，由 Agent 以自己的人格生成回复并发送到 Telegram。
+The bridge monitors the `output/` directory. When the engine produces an impulse, it automatically calls `openclaw agent --deliver` to inject the thought into the Agent, which then generates a response in its own persona and sends it to Telegram.
 
-### 5. 使用 PM2 管理（推荐）
+### 5. Process Management with PM2 (Recommended)
 
 ```bash
 npm install -g pm2
@@ -104,54 +106,54 @@ pm2 start ecosystem.config.js
 pm2 logs
 ```
 
-## ⚙️ 配置
+## ⚙️ Configuration
 
-### 调整触发频率
+### Burst Frequency
 
-编辑 `engine/config.py` 中的 `BURST_BASE_OFFSET`：
+Edit `BURST_BASE_OFFSET` in `engine/config.py`:
 
-| 值 | 模式 | 平均触发频率 |
+| Value | Mode | Avg. Firing Rate |
 |---|---|---|
-| `12.5` | 正常模式 | ~2-3 次/小时 |
-| `11.0` | 活跃模式 | ~1 次/10 分钟 |
-| `10.0` | 测试爆字模式 | ~1 次/2 分钟 |
+| `12.5` | Normal | ~2-3 times/hour |
+| `11.0` | Active | ~1 time/10 min |
+| `10.0` | Burst Test | ~1 time/2 min |
 
-### 传感器状态
+### Sensor State
 
-编辑 `data/Sensor_State.json` 可以手动设置当前的身体/环境/社交状态。引擎内置了真实时钟驱动的生理节律（饥饿、口渴、睡眠），无需手动维护。
+Edit `data/Sensor_State.json` to manually set current body/environment/social states. The engine includes built-in clock-driven biological rhythms (hunger, thirst, sleep) that don't require manual maintenance.
 
-### 短期记忆
+### Short-Term Memory
 
-`data/ShortTermMemory.json` 保存最近 5 条对话话题。话题关键词会自动影响相关冲动的触发概率（2 小时半衰期自然衰减）。
+`data/ShortTermMemory.json` stores the 5 most recent conversation topics. Topic keywords automatically influence related impulse firing probability (2-hour half-life natural decay).
 
-## 📁 项目结构
+## 📁 Project Structure
 
 ```
 MindCore/
-├── engine/                   # 核心引擎
-│   ├── config.py             # 全局超参数
-│   ├── layer0_noise.py       # 噪声发生器 (4 引擎)
-│   ├── layer1_sensors.py     # 感知层 + 生物钟节律
-│   ├── layer2_impulses.py    # 冲动涌现 + 概率引擎
-│   ├── layer3_personality.py # 性格闸门 + 话题加权
-│   ├── layer4_output.py      # 输出模板生成
-│   ├── engine_loop.py        # 主循环编排
-│   ├── short_term_memory.py  # 短期记忆管理
-│   └── auto_topology.py      # 突触矩阵自动构建
-├── js_bridge/                # OpenClaw 桥接层
-│   ├── OpenClawBridge.js     # 主桥接程序
-│   ├── MindObserver.js       # output/ 目录监听器
-│   └── SensorWriter.js       # 传感器状态写入工具
-├── data/                     # 运行时数据
-│   ├── Sensor_State.json     # 当前传感器状态
-│   ├── ShortTermMemory.json  # 短期记忆
-│   ├── Synapse_Matrix.npy    # 突触连接矩阵
-│   └── LongTermMemory.json   # 长期记忆 (预留)
-├── output/                   # 冲动输出落盘目录
-├── engine_supervisor.py      # 守护进程入口
-├── ecosystem.config.js       # PM2 部署配置
-├── ARCHITECTURE.md           # 详细架构文档
-└── CHANGELOG.md              # 更新日志
+├── engine/                   # Core engine
+│   ├── config.py             # Global hyperparameters
+│   ├── layer0_noise.py       # Noise generators (4 engines)
+│   ├── layer1_sensors.py     # Sensor layer + biological rhythms
+│   ├── layer2_impulses.py    # Impulse emergence + probability engine
+│   ├── layer3_personality.py # Personality gate + topic weighting
+│   ├── layer4_output.py      # Output template generation
+│   ├── engine_loop.py        # Main loop orchestration
+│   ├── short_term_memory.py  # Short-term memory management
+│   └── auto_topology.py      # Synapse matrix auto-builder
+├── js_bridge/                # OpenClaw bridge layer
+│   ├── OpenClawBridge.js     # Main bridge program
+│   ├── MindObserver.js       # output/ directory watcher
+│   └── SensorWriter.js       # Sensor state writer utility
+├── data/                     # Runtime data
+│   ├── Sensor_State.json     # Current sensor state
+│   ├── ShortTermMemory.json  # Short-term memory
+│   ├── Synapse_Matrix.npy    # Synapse connection matrix
+│   └── LongTermMemory.json   # Long-term memory (reserved)
+├── output/                   # Impulse output directory
+├── engine_supervisor.py      # Daemon entry point
+├── ecosystem.config.js       # PM2 deployment config
+├── ARCHITECTURE.md           # Detailed architecture doc
+└── CHANGELOG.md              # Changelog
 ```
 
 ## 📜 License
@@ -159,20 +161,20 @@ MindCore/
 This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
 
 You are free to:
-- ✅ 个人使用、学习、研究
-- ✅ 修改代码并贡献回社区
-- ✅ 在自己的非商业项目中使用
+- ✅ Use for personal purposes, learning, and research
+- ✅ Modify and contribute back to the community
+- ✅ Use in your own non-commercial projects
 
-但是：
-- ⚠️ 如果你修改了 MindCore 并部署为服务，**你必须开源你的修改**
-- ⚠️ 基于 MindCore 的衍生作品也必须使用 AGPL-3.0 许可
+However:
+- ⚠️ If you modify MindCore and deploy it as a service, **you must open-source your modifications**
+- ⚠️ Derivative works must also be licensed under AGPL-3.0
 
-### 🤝 商业授权
+### 🤝 Commercial Licensing
 
-如果你希望在商业产品中使用 MindCore（例如：AI 陪伴硬件、商业 Bot 服务等），但不希望受 AGPL 的开源要求约束，请联系作者获取**商业许可证**：
+If you wish to use MindCore in a commercial product (e.g., AI companion hardware, commercial bot services, etc.) without being bound by AGPL's open-source requirements, please contact the author for a **commercial license**:
 
-📧 联系方式：zmliu0208@gmail.com
+📧 Contact: zmliu0208@gmail.com
 
 ---
 
-_MindCore — 让你的 AI 不再只是被动回答，而是像一个活生生的人一样，会主动想、主动说。_
+_MindCore — Making your AI not just a passive responder, but a living being that thinks and speaks on its own._
