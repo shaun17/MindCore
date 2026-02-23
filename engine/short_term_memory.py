@@ -1,6 +1,6 @@
 """
 short_term_memory.py — 短期工作记忆管理 (Short-Term Working Memory)
-仿生情感心智引擎 (Biomimetic Mind Engine)
+Biomimetic Mind Engine
 
 5-slot FIFO 缓冲区，模拟人脑工作记忆。
 每条记忆带时间戳和衰减权重，越久越淡。
@@ -104,7 +104,7 @@ def get_memories_weighted() -> list:
     读取缓冲区并计算衰减权重。
 
     Returns:
-        list of dict: 每条记忆附带 weight (0.0~1.0)
+        list of dict: Each memory has weight (0.0~1.0)
     """
     data = _load_stm()
     buf = data.get("conversation_buffer", [])
@@ -113,7 +113,7 @@ def get_memories_weighted() -> list:
 
     for entry in buf:
         age = now - entry.get("timestamp", now)
-        # 指数衰减：weight = 0.5 ^ (age / halflife)
+        # Exponential decay: weight = 0.5 ^ (age / halflife)
         weight = 0.5 ** (age / HALFLIFE_SECONDS)
         result.append({
             **entry,
@@ -124,7 +124,7 @@ def get_memories_weighted() -> list:
 
 
 def clear_buffer():
-    """清空对话缓冲区（保留 mood 和 events）"""
+    """Clear conversation buffer (preserve mood and events)"""
     data = _load_stm()
     data["conversation_buffer"] = []
     _save_stm(data)

@@ -1,11 +1,11 @@
 """
-engine_loop.py — 仿生心智引擎主循环 (Mind Engine Main Loop)
-仿生情感心智引擎 (Biomimetic Mind Engine)
+engine_loop.py — Mind Engine Main Loop
+Biomimetic Mind Engine
 
-将五层管道串联为一个完整的神经传导回路：
-  Layer 0 (噪声) → Layer 1 (感知) → Layer 2 (冲动) → Layer 3 (性格) → Layer 4 (输出)
+Chains five layers into a complete neural conduction circuit:
+  Layer 0 (Noise) → Layer 1 (Sensors) → Layer 2 (Impulses) → Layer 3 (Personality) → Layer 4 (Output)
 
-每 tick = 1 秒执行一次完整的五层计算。
+Each tick = 1 second executes a complete five-layer computation.
 """
 
 import time
@@ -26,10 +26,10 @@ from engine.layer4_output import Layer4Output
 
 class MindEngine:
     """
-    仿生心智引擎 — 五层神经管道的总控。
+    Biomimetic Mind Engine — Five-layer neural pipeline controller.
 
-    这个类是整个系统的心脏。
-    它不是脚本，不是定时器，而是一个持续跳动的脉搏。
+    This class is the heart of the entire system.
+    It's not a script, not a timer, but a continuously beating pulse.
     """
 
     def __init__(self, synapse_matrix: np.ndarray = None,
@@ -37,9 +37,9 @@ class MindEngine:
                  save_outputs: bool = False):
         """
         Args:
-            synapse_matrix: Layer 1→2 突触矩阵。None=随机(测试用)。
-            enable_circadian: 是否启用昼夜节律调制。
-            save_outputs: 是否将每次输出保存到文件。
+            synapse_matrix: Layer 1→2 synapse matrix. None = random (for testing).
+            enable_circadian: Whether to enable circadian rhythm modulation.
+            save_outputs: Whether to save each output to file.
         """
         if synapse_matrix is None:
             import os
@@ -47,11 +47,11 @@ class MindEngine:
             matrix_path = os.path.join(DATA_DIR, "Synapse_Matrix.npy")
             if os.path.exists(matrix_path):
                 synapse_matrix = np.load(matrix_path)
-                print(f"[MindEngine] 🧠 成功加载自动生成的突触矩阵: {matrix_path}")
+                print(f"[MindEngine] 🧠 Successfully loaded auto-generated synapse matrix: {matrix_path}")
             else:
-                print(f"[MindEngine] ⚠️ 未找到 Synapse_Matrix.npy，将使用随机突触矩阵")
+                print(f"[MindEngine] ⚠️ Synapse_Matrix.npy not found, using random synapse matrix")
 
-        # 五层管道
+        # Five-layer pipeline
         self.layer0 = Layer0Core(enable_circadian=enable_circadian)
         self.layer1 = Layer1Sensors()
         self.layer2 = Layer2Impulses(synapse_matrix=synapse_matrix)
@@ -65,31 +65,31 @@ class MindEngine:
 
     def tick(self) -> dict:
         """
-        执行一次完整的五层计算。
+        Execute one complete five-layer computation.
 
         Returns:
-            result: 包含每层摘要 + 最终输出的完整状态报告
+            result: Complete status report with per-layer summary + final output
         """
         self.tick_count += 1
 
-        # ── Layer 0: 噪声生成 ──
+        # ── Layer 0: Noise Generation ──
         noise_vector = self.layer0.tick()
         layer0_stats = self.layer0.get_stats()
 
-        # ── Layer 1: 感知读取 ──
+        # ── Layer 1: Sensor Reading ──
         sensor_vector = self.layer1.tick()
         mood_valence = self.layer1.get_mood_valence()
         active_sensors = self.layer1.get_active_sensors()
 
-        # ── Layer 2: 冲动涌现 ──
+        # ── Layer 2: Impulse Emergence ──
         impulse_vector = self.layer2.tick(sensor_vector, noise_vector, mood_valence)
         fired_impulses = self.layer2.get_fired_impulses()
         membrane_state = self.layer2.get_membrane_state()
 
-        # ── Layer 3: 性格裁决 ──
+        # ── Layer 3: Personality Gate ──
         winners = self.layer3.tick(impulse_vector, mood_valence)
 
-        # ── Layer 4: 输出翻译 ──
+        # ── Layer 4: Output Translation ──
         output = self.layer4.tick(
             winners, mood_valence,
             active_sensors=active_sensors,
@@ -102,7 +102,7 @@ class MindEngine:
         if fired_impulses:
             self.total_fires += len(fired_impulses)
 
-        # 构建完整状态报告
+        # Build complete status report
         result = {
             "tick": self.tick_count,
             "timestamp": datetime.now().isoformat(),
@@ -134,13 +134,13 @@ class MindEngine:
     def run(self, num_ticks: int = None, realtime: bool = True,
             on_speak: callable = None, on_tick: callable = None):
         """
-        启动引擎主循环。
+        Start the engine main loop.
 
         Args:
-            num_ticks: 运行次数。None=无限运行。
-            realtime: 是否按真实时间间隔运行。
-            on_speak: 当 AI 决定说话时的回调 callback(output_dict)
-            on_tick: 每 tick 的回调 callback(result_dict)
+            num_ticks: Number of ticks. None = infinite.
+            realtime: Whether to run at real-time intervals.
+            on_speak: Callback when AI decides to speak: callback(output_dict)
+            on_tick: Per-tick callback: callback(result_dict)
         """
         tick_num = 0
         try:
@@ -158,10 +158,10 @@ class MindEngine:
                     time.sleep(TICK_INTERVAL_SEC)
 
         except KeyboardInterrupt:
-            print("\n[MindEngine] 引擎停止。")
+            print("\n[MindEngine] Engine stopped。")
 
     def get_summary(self) -> dict:
-        """返回引擎运行摘要。"""
+        """Return engine runtime summary."""
         return {
             "total_ticks": self.tick_count,
             "total_impulse_fires": self.total_fires,
@@ -169,7 +169,7 @@ class MindEngine:
         }
 
     def reward(self, impulse_index: int, signal: float):
-        """向性格层发送 RL 反馈信号。"""
+        """Send RL feedback signal to personality layer."""
         self.layer3.reward(impulse_index, signal)
 
     def reset(self):

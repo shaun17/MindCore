@@ -1,10 +1,10 @@
 """
-engine_supervisor.py — 引擎守护进程 (Engine Daemon)
-仿生情感心智引擎 (Biomimetic Mind Engine)
+engine_supervisor.py — Engine Daemon
+Biomimetic Mind Engine
 
-作为独立进程持续运行，每隔设定 TICK_INTERVAL_SEC 执行一次五层管道。
-只有在冲动突破阈值 (should_speak=True) 时才将结果持久化，
-通知 Node.js 端的观察者发起主动对话。
+Runs as standalone daemon, executing the five-layer pipeline every TICK_INTERVAL_SEC.
+Only persists results when an impulse breaches threshold (should_speak=True),
+notifying the Node.js observer to initiate proactive conversation.
 """
 
 import time
@@ -15,10 +15,10 @@ import sys
 from engine.config import TICK_INTERVAL_SEC, OUTPUT_DIR
 from engine.engine_loop import MindEngine
 
-# 确保输出目录存在
+# Ensure output directory exists
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-# MindCore 状态文件（供 OpenClaw Agent 读取）
+# MindCore status file (for OpenClaw Agent to read)
 STATUS_FILE = os.path.join(os.path.dirname(__file__), "mindcore_status.json")
 
 class Supervisor:
@@ -29,31 +29,31 @@ class Supervisor:
         self.last_burst_name = None
         self.last_burst_tick = 0
         
-        # 状态衰减表：key → 过期秒数
+        # State decay table: key → expiry seconds
         self.decay_rules = {
-            "heart_racing": 7200,        # 2小时
-            "adrenaline_spike": 3600,    # 1小时
-            "post_workout_high": 7200,   # 2小时
-            "muscle_soreness": 172800,   # 48小时
-            "full_stomach": 10800,       # 3小时
-            "caffeine_high": 14400,      # 4小时
-            "just_praised": 7200,        # 2小时
-            "just_criticized": 14400,    # 4小时
-            "sugar_crash": 3600,         # 1小时
-            "jaw_clenched": 3600,        # 1小时
-            "restless_legs": 3600,       # 1小时
-            "joint_stiffness": 7200,     # 2小时
+            "heart_racing": 7200,        # 2 hours
+            "adrenaline_spike": 3600,    # 1 hour
+            "post_workout_high": 7200,   # 2 hours
+            "muscle_soreness": 172800,   # 48 hours
+            "full_stomach": 10800,       # 3 hours
+            "caffeine_high": 14400,      # 4 hours
+            "just_praised": 7200,        # 2 hours
+            "just_criticized": 14400,    # 4 hours
+            "sugar_crash": 3600,         # 1 hour
+            "jaw_clenched": 3600,        # 1 hour
+            "restless_legs": 3600,       # 1 hour
+            "joint_stiffness": 7200,     # 2 hours
         }
-        self.decay_timestamps = {}  # key → 设置时的时间戳
+        self.decay_timestamps = {}  # key → timestamp when set
         self.sensor_file = os.path.join(os.path.dirname(__file__), "data", "Sensor_State.json")
         self._init_decay_tracking()
         
-        # 捕捉 Ctrl-C 优雅退出
+        # Catch Ctrl-C for graceful shutdown
         signal.signal(signal.SIGINT, self.shutdown)
         signal.signal(signal.SIGTERM, self.shutdown)
 
     def _init_decay_tracking(self):
-        """启动时扫描当前非零的可衰减状态，开始计时"""
+        """On startup, scan current non-zero decayable states and start timing"""
         try:
             with open(self.sensor_file) as f:
                 data = json.load(f)
@@ -65,7 +65,7 @@ class Supervisor:
             pass
 
     def _check_decay(self):
-        """检查并清除过期的状态"""
+        """Check and clear expired states"""
         now = time.time()
         expired = []
         for k, set_at in self.decay_timestamps.items():
@@ -82,14 +82,14 @@ class Supervisor:
                         data[cat][k] = 0
                         break
                 del self.decay_timestamps[k]
-                print(f"[Decay] ⏰ {k} 已过期，自动归零")
+                print(f"[Decay] ⏰ {k} expired, auto-zeroed")
             with open(self.sensor_file, 'w') as f:
                 json.dump(data, f, indent=4, ensure_ascii=False)
         except Exception as e:
-            print(f"[Decay] 错误: {e}")
+            print(f"[Decay] Error: {e}")
 
     def _track_sensor_changes(self):
-        """检测新设置的可衰减状态，开始计时"""
+        """Detect newly-set decayable states and start timing"""
         try:
             with open(self.sensor_file) as f:
                 data = json.load(f)
@@ -104,10 +104,10 @@ class Supervisor:
             pass
 
     def _write_status(self, total_ticks, result):
-        """写入实时状态文件供调试查看"""
+        """Write real-time status file for debugging"""
         uptime_sec = time.time() - self.start_time
         
-        # 提取更丰富的内部状态
+        # Extract richer internal state
         mood_valence = result["layer1"]["mood_valence"]
         membrane = result["layer2"]["membrane"]
         top_simmering = membrane.get("top_simmering_impulses", [])
@@ -136,18 +136,18 @@ class Supervisor:
             pass
         
     def shutdown(self, signum, frame):
-        print("\n[Supervisor] 收到了终止信号，正在安全关闭...")
+        print("\n[Supervisor] Received termination signal, shutting down safely...")
         self.running = False
         
     def run(self):
         print("=========================================================")
-        print("  🧠 MindCore Supervisor (Subconscious Daemon) 已启动")
-        print(f"  频率: {TICK_INTERVAL_SEC} 秒 / Tick")
-        print(f"  监听: {OUTPUT_DIR} (仅当有冲动突破阈值时写入)")
-        print(f"  状态: {STATUS_FILE}")
+        print("  🧠 MindCore Supervisor (Subconscious Daemon) Started")
+        print(f"  Frequency: {TICK_INTERVAL_SEC} sec/Tick")
+        print(f"  Monitoring: {OUTPUT_DIR} (writes only when impulse breaches threshold)")
+        print(f"  Status: {STATUS_FILE}")
         print("=========================================================\n")
         
-        # 清理旧的输出文件，避免下次启动时污染
+        # Clean up old output files to avoid contamination on restart
         for f in os.listdir(OUTPUT_DIR):
             if f.endswith(".json"):
                 try:
@@ -217,48 +217,48 @@ class Supervisor:
                         except:
                             pass
                 
-                # 执行一次完整心智跳动
+                # Execute one complete mental tick
                 result = self.engine.tick()
                 total_ticks += 1
 
-                # 每 60 tick 检查一次状态衰减和变化
+                # 每 60 tick 检查一次Status衰减和变化
                 if total_ticks % 60 == 0:
                     self._track_sensor_changes()
                     self._check_decay()
                 
                 layer4 = result["layer4"]
                 
-                # 控制台只显示极简心跳和突破阈值的事件
+                # Console only shows minimal heartbeat and threshold events
                 if layer4.get("should_speak"):
                     intensity = layer4["intensity_level"]["level_name"].upper()
                     impulse = layer4["impulses"][0]["name"] if layer4["impulses"] else "unknown"
-                    print(f"[Tick {total_ticks:05d}] ⚠️  冲动突破阈值！[{intensity}] {impulse} -> 文件已落盘。")
+                    print(f"[Tick {total_ticks:05d}] ⚠️  Impulse breached threshold![{intensity}] {impulse} -> File written.")
                     last_speak_tick = total_ticks
                     self.last_burst_name = impulse
                     self.last_burst_tick = total_ticks
                     self._write_status(total_ticks, result)
 
-                    # 深夜静默：00:00-09:00 不推送，或手动睡眠模式（flag 文件）
+                    # Night silence: 00:00-09:00 no push, or manual sleep mode (flag file)
                     from datetime import datetime as _dt
                     _hour = _dt.now().hour
                     _sleep_flag = os.path.join(os.path.dirname(__file__), "data", "sleep_mode.flag")
                     _is_sleeping = os.path.exists(_sleep_flag)
                     if 0 <= _hour < 9 or _is_sleeping:
-                        _reason = "手动睡眠模式" if _is_sleeping else f"深夜静默 ({_hour}:xx)"
-                        print(f"[Tick {total_ticks:05d}] 🌙 {_reason}，冲动已记录但不推送")
+                        _reason = "Manual sleep mode" if _is_sleeping else f"Night silence ({_hour}:xx)"
+                        print(f"[Tick {total_ticks:05d}] 🌙 {_reason}, impulse recorded but not pushed")
                     else:
-                        # 通知 OpenClaw Agent，注入冲动让 AI 主动说话
+                        # Notify OpenClaw Agent, inject impulse for AI to speak proactively
                         try:
                             prompt_injection = layer4.get("system_prompt_injection", "")
                             import subprocess
-                            # 先让 agent 处理冲动，拿到回复
+                            # Let agent process impulse and get reply
                             result = subprocess.run(
                                 [
                                     "openclaw", "agent",
                                     "--agent", "main",
                                     "--channel", "telegram",
                                     "--deliver",
-                                    "--message", f"[System Message] MindCore impulse triggered:\n{prompt_injection}\n\n根据这个冲动状态，用你的性格自然地主动跟子铭说话。不要提到系统消息本身。",
+                                    "--message", f"[System Message] MindCore impulse triggered:\n{prompt_injection}\n\n根据这个ImpulseStatus，用你的性格自然地主动跟子铭说话。不要提到系统消息本身。",
                                     "--json",
                                 ],
                                 capture_output=True, text=True, timeout=120,
@@ -271,34 +271,34 @@ class Supervisor:
                                 reply = output.split("\n")[-1].strip() if output else ""
                             
                             if reply and reply != "NO_REPLY" and reply != "HEARTBEAT_OK":
-                                print(f"[Tick {total_ticks:05d}] 📤 已发送 (--deliver): {reply[:50]}...")
+                                print(f"[Tick {total_ticks:05d}] 📤 Sent (--deliver): {reply[:50]}...")
                             else:
-                                print(f"[Tick {total_ticks:05d}] 🤐 Agent 选择不说话")
+                                print(f"[Tick {total_ticks:05d}] 🤐 Agent chose not to speak")
                         except subprocess.TimeoutExpired:
-                            print(f"[Tick {total_ticks:05d}] ⏰ Agent 超时")
+                            print(f"[Tick {total_ticks:05d}] ⏰ Agent timed out")
                         except Exception as e:
-                            print(f"[Tick {total_ticks:05d}] ❌ 通知 OpenClaw 失败: {e}")
+                            print(f"[Tick {total_ticks:05d}] ❌ Failed to notify OpenClaw: {e}")
                 elif total_ticks % 60 == 0:
-                    # 每 60 ticks 打印一次存活日志
+                    # Print alive log every 60 ticks
                     membrane_max = result["layer2"]["membrane"].get("max_instant_power", 0.0)
                     mood = result["layer1"]["mood_valence"]
                     print(f"[Tick {total_ticks:05d}] 💤 Subconscious humming... (Mood: {mood:+.2f}, Power: {membrane_max:.2f})")
-                    # 每 300 ticks (5分钟) 写一次状态文件，减少 SSD 写入
+                    # 每 300 ticks (5分钟) 写一次Status文件，减少 SSD 写入
                     if total_ticks % 300 == 0:
                         self._write_status(total_ticks, result)
 
-                # 如果没有被打断，睡眠到下一个 tick
+                # If not interrupted, sleep until next tick
                 elapsed = time.time() - start_time
                 sleep_time = max(0.01, TICK_INTERVAL_SEC - elapsed)
                 time.sleep(sleep_time)
                 
             except Exception as e:
-                print(f"\n[Supervisor] 严重异常: {e}")
+                print(f"\n[Supervisor] Critical error: {e}")
                 import traceback
                 traceback.print_exc()
-                time.sleep(5)  # 错误时别太疯，睡5秒再试
+                time.sleep(5)  # Error时别太疯，睡5秒再试
                 
-        print(f"[Supervisor] 退出。共运行了 {total_ticks} 周期。")
+        print(f"[Supervisor] Exiting. Total ticks: {total_ticks} cycles.")
         sys.exit(0)
 
 if __name__ == "__main__":

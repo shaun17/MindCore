@@ -1,15 +1,15 @@
 """
 layer3_personality.py — Layer 3: 前额叶性格闸门 (Prefrontal Personality Gate)
-仿生情感心智引擎 (Biomimetic Mind Engine)
+Biomimetic Mind Engine
 
-核心机制：
-1. 性格权重过滤：每个冲动有对应的性格权重 (0~1)
-2. Softmax 概率采样：多个冲动同时激活时，基于概率竞争
+Core mechanism:
+1. 性格权重过滤：每个Impulse有对应的性格权重 (0~1)
+2. Softmax 概率采样：多个Impulse同时active时，基于概率竞争
 3. RL 衰减养成：通过 +1/-1 反馈调整权重，实现性格固化
 4. 情绪残留衰减：每 tick 对 mood_valence 执行衰减
 
-输入：Layer 2 的 shape=(50,) 冲动激活向量
-输出：胜出的 1~2 个冲动 + 更新后的 mood_valence
+输入：Layer 2 的 shape=(50,) Impulseactive向量
+输出：Winners的 1~2 个Impulse + 更新后的 mood_valence
 """
 
 import json
@@ -27,10 +27,10 @@ from engine.short_term_memory import get_memories_weighted
 # ================================================================
 # Softmax 温度参数
 # ================================================================
-SOFTMAX_TEMPERATURE = 0.5       # 越低 → 越倾向于选择最强冲动 (确定性)
+SOFTMAX_TEMPERATURE = 0.5       # 越低 → 越倾向于选择最强Impulse (确定性)
                                  # 越高 → 越随机 (纠结/犹豫)
-MAX_OUTPUT_IMPULSES = 2          # 最多同时输出的冲动数
-MIN_IMPULSE_INTENSITY = 0.1     # 冲动强度低于此值不参与竞争
+MAX_OUTPUT_IMPULSES = 2          # 最多同时输出的Impulse数
+MIN_IMPULSE_INTENSITY = 0.1     # Impulse强度低于此值不参与竞争
 
 # RL 养成参数（性格成熟度衰减）
 RL_LEARNING_RATE_INITIAL = 0.01  # 早期学习率
@@ -42,21 +42,21 @@ RL_WEIGHT_MIN = 0.05             # 权重下限 (永远不会完全压死)
 RL_WEIGHT_MAX = 0.95             # 权重上限 (永远不会完全放行)
 
 # ================================================================
-# 冲动类别索引范围 (对应 layer2_impulses.py 的定义顺序)
+# Impulse类别索引范围 (对应 layer2_impulses.py 的定义顺序)
 # ================================================================
-CAT_FOOD      = range(0, 18)     # 饮食
+CAT_FOOD      = range(0, 18)     # Food
 CAT_PHYSICAL  = range(18, 33)    # 身体/生理
-CAT_ENTERTAIN = range(33, 58)    # 娱乐/消遣
+CAT_ENTERTAIN = range(33, 58)    # Entertainment/消遣
 CAT_STUDY     = range(58, 73)    # 学习/工作
 CAT_EXERCISE  = range(73, 88)    # 运动/健康
 CAT_SOCIAL    = range(88, 108)   # 社交
-CAT_CHORES    = range(108, 125)  # 生活琐事
-CAT_EMOTIONAL = range(125, 140)  # 情绪/心理
-CAT_CREATIVE  = range(140, 150)  # 创造/表达
+CAT_CHORES    = range(108, 125)  # Daily Life琐事
+CAT_EMOTIONAL = range(125, 140)  # Emotion/Psychology
+CAT_CREATIVE  = range(140, 150)  # Creative/表达
 
 # ================================================================
-# 话题 → 冲动类别映射表（短期记忆注入用）
-# 关键词命中时，对应类别的冲动获得临时加权
+# 话题 → Impulse类别映射表（短期记忆注入用）
+# 关键词命中时，对应类别的Impulse获得临时加权
 # 可自由拓展，不需要改引擎代码
 # ================================================================
 TOPIC_CATEGORY_MAP = {
@@ -71,7 +71,7 @@ TOPIC_CATEGORY_MAP = {
     "瑜伽": ["exercise"],
     "徒步": ["exercise"],
     "拉伸": ["exercise", "physical"],
-    # 饮食
+    # Food
     "吃": ["food"],
     "喝": ["food"],
     "饿": ["food"],
@@ -98,14 +98,14 @@ TOPIC_CATEGORY_MAP = {
     "孤独": ["emotional", "social"],
     "无聊": ["emotional", "entertainment"],
     "压力": ["emotional"],
-    # 工作/学习
+    # Work/Study
     "工作": ["study"],
     "学习": ["study"],
     "代码": ["study", "creative"],
     "项目": ["study"],
     "考试": ["study"],
     "作业": ["study"],
-    # 娱乐
+    # Entertainment
     "电影": ["entertainment"],
     "动漫": ["entertainment"],
     "游戏": ["entertainment"],
@@ -113,13 +113,13 @@ TOPIC_CATEGORY_MAP = {
     "刷手机": ["entertainment"],
     "视频": ["entertainment"],
     "小说": ["entertainment"],
-    # 生活
+    # Daily Life
     "打扫": ["chores"],
     "洗衣": ["chores"],
     "收拾": ["chores"],
     "天气": ["chores"],
     "快递": ["chores"],
-    # 创造
+    # Creative
     "画画": ["creative"],
     "写作": ["creative"],
     "拍照": ["creative"],
@@ -127,7 +127,7 @@ TOPIC_CATEGORY_MAP = {
     "唱歌": ["creative"],
 }
 
-# 类别名 → 索引范围
+# Category name → index range
 CATEGORY_RANGES = {
     "food": CAT_FOOD,
     "physical": CAT_PHYSICAL,
@@ -140,24 +140,24 @@ CATEGORY_RANGES = {
     "creative": CAT_CREATIVE,
 }
 
-# 话题注入参数
-TOPIC_BOOST_BASE = 1.5    # 基础加权倍数（1.0 = 无影响）
-TOPIC_BOOST_MAX = 2.0     # 单节点最大加权倍数
+# Topic injection parameters
+TOPIC_BOOST_BASE = 1.5    # Base boost multiplier (1.0 = no effect)
+TOPIC_BOOST_MAX = 2.0     # Max boost multiplier per node
 
 
 # ================================================================
-# Layer 3 性格闸门
+# Layer 3: Personality Gate
 # ================================================================
 class Layer3Personality:
     """
-    前额叶性格闸门 — 冲动的最终裁决者。
+    Prefrontal personality gate — the final arbiter of impulses.
 
-    工作流程：
-    1. 接收 Layer 2 的冲动激活向量
-    2. 乘以性格权重向量 → 加权冲动
-    3. 过滤掉低于最小强度的冲动
-    4. 对候选冲动执行 Softmax 概率采样
-    5. 输出胜出的 1~2 个冲动
+    Workflow:
+    1. Receive impulse activation vector from Layer 2
+    2. Multiply by personality weight vector → weighted impulses
+    3. Filter out impulses below minimum strength
+    4. Execute Softmax probability sampling on candidate impulses
+    5. Output winning 1-2 impulses
     6. 每 tick 执行 mood_valence 衰减
     """
 
@@ -165,7 +165,7 @@ class Layer3Personality:
         self.num_nodes = TOTAL_LAYER3_NODES
         self.memory_path = memory_path
 
-        # 性格权重：初始全部为 0.5 (白纸状态)
+        # 性格权重：初始全部为 0.5 (白纸Status)
         self.weights = np.full(self.num_nodes, PERSONALITY_INIT_WEIGHT, dtype=np.float64)
 
         # RL 反馈计数器（用于性格成熟度衰减）
@@ -181,7 +181,7 @@ class Layer3Personality:
         self.last_all_candidates = []
 
     def _load_persistent(self):
-        """启动时加载持久化的性格权重和反馈计数。"""
+        """Start时加载持久化的性格权重和反馈计数。"""
         try:
             if os.path.exists(self._weights_path):
                 self.weights = np.load(self._weights_path)
@@ -217,7 +217,7 @@ class Layer3Personality:
             return RL_LEARNING_RATE_LATE
 
     def _read_sensors(self) -> dict:
-        """读取当前感知状态，失败时返回空 dict。"""
+        """读取当前感知Status，失败时返回空 dict。"""
         try:
             with open(SENSOR_STATE_PATH, "r", encoding="utf-8") as f:
                 return json.load(f)
@@ -226,7 +226,7 @@ class Layer3Personality:
 
     def _apply_context_mask(self, weighted: np.ndarray) -> np.ndarray:
         """
-        情境抑制 mask：根据时间和感知状态压低不合理的冲动。
+        情境抑制 mask：根据时间和感知Status压低不合理的Impulse。
         直接修改 weighted 向量并返回。
         """
         mask = np.ones(len(weighted), dtype=np.float64)
@@ -355,7 +355,7 @@ class Layer3Personality:
 
     def _apply_topic_boost(self, weighted: np.ndarray) -> np.ndarray:
         """
-        短期记忆话题加权：根据最近对话话题，临时提升相关类别冲动的权重。
+        短期记忆话题加权：根据最近对话话题，临时提升相关类别Impulse的权重。
         不修改性格权重本身，只是临时调制。
         失败时返回原始 weighted，不影响引擎。
         """
@@ -408,8 +408,8 @@ class Layer3Personality:
         执行性格闸门裁决。
 
         Args:
-            impulse_vector: shape=(50,) 来自 Layer 2 的冲动激活
-            mood_valence: 当前心境 (-1 to 1)
+            impulse_vector: shape=(50,) 来自 Layer 2 的Impulseactive
+            mood_valence: 当前Mood (-1 to 1)
 
         Returns:
             winners: list of dicts [{index, name, intensity, probability}, ...]
@@ -422,7 +422,7 @@ class Layer3Personality:
         # 1.5 情境抑制 mask
         weighted = self._apply_context_mask(weighted)
 
-        # 1.6 短期记忆话题加权（对话影响冲动倾向）
+        # 1.6 短期记忆话题加权（对话影响Impulse倾向）
         weighted = self._apply_topic_boost(weighted)
 
         # 2. 筛选有效候选 (强度 > 最小阈值)
@@ -447,7 +447,7 @@ class Layer3Personality:
         # 3. Softmax 概率采样
         probs = self._softmax(candidate_values)
 
-        # 4. 根据概率选择 1~2 个胜出冲动
+        # 4. 根据概率选择 1~2 个WinnersImpulse
         num_winners = min(MAX_OUTPUT_IMPULSES, len(candidate_indices))
 
         # 不重复采样
@@ -500,7 +500,7 @@ class Layer3Personality:
         RL 反馈信号：调整性格权重。
 
         Args:
-            impulse_index: 冲动节点索引
+            impulse_index: Impulse节点索引
             signal: +1 (正面反馈，鼓励) 或 -1 (负面反馈，抑制)
         """
         if 0 <= impulse_index < self.num_nodes:
@@ -514,7 +514,7 @@ class Layer3Personality:
             self._save_persistent()
 
     def get_personality_profile(self) -> dict:
-        """返回当前性格轮廓（调试用）。"""
+        """返回当前Personality profile（调试用）。"""
         from engine.layer2_impulses import IMPULSE_NAMES
         profile = {}
         for i, name in enumerate(IMPULSE_NAMES):
