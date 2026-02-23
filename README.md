@@ -60,6 +60,7 @@ Layer 4: Output Template
 ```
 
 For detailed architecture, see [ARCHITECTURE.md](./ARCHITECTURE.md).
+For customizing sensors, impulses, and personality, see [CUSTOMIZATION.md](./CUSTOMIZATION.md).
 
 ## 🚀 Quick Start
 

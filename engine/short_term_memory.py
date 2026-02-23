@@ -17,6 +17,19 @@ from engine.config import SHORT_TERM_MEMORY_PATH
 MAX_SLOTS = 5
 HALFLIFE_SECONDS = 7200  # 2 小时半衰期
 
+# 情绪 → valence 映射表
+EMOTION_VALENCE = {
+    "excited": 0.5,
+    "happy": 0.4,
+    "neutral": 0.0,
+    "anxious": -0.2,
+    "sad": -0.4,
+    "angry": -0.3,
+}
+
+# 新情绪对心情的影响权重（0~1，越大越敏感）
+MOOD_BLEND_ALPHA = 0.3
+
 
 def _load_stm() -> dict:
     """安全读取 ShortTermMemory.json"""
@@ -74,6 +87,14 @@ def push_memory(topic: str, keywords: list, emotion: str = "neutral"):
         buf = buf[-MAX_SLOTS:]
 
     data["conversation_buffer"] = buf
+
+    # 更新 mood_valence：旧心情 * (1-α) + 新情绪 * α
+    emotion_val = EMOTION_VALENCE.get(emotion, 0.0)
+    old_mood = data.get("mood_valence", 0.0)
+    new_mood = old_mood * (1 - MOOD_BLEND_ALPHA) + emotion_val * MOOD_BLEND_ALPHA
+    # 钳位到 [-1, 1]
+    data["mood_valence"] = round(max(-1.0, min(1.0, new_mood)), 4)
+
     _save_stm(data)
     return entry
 
