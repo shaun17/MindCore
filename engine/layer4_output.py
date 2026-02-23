@@ -1,9 +1,9 @@
 """
-layer4_output.py — Layer 4: 决策Output Translator (Decision Output Translator)
-Biomimetic Mind Engine
+layer4_output.py — Layer 4: 决策输出翻译器 (Decision Output Translator)
+仿生情感心智引擎 (Biomimetic Mind Engine)
 
-将 Layer 3 Winners的Impulse打包为结构化 JSON，
-映射到 10 种情绪Intensity等级的 System Prompt 模板。
+将 Layer 3 胜出的冲动打包为结构化 JSON，
+映射到 10 种情绪烈度等级的 System Prompt 模板。
 
 输出：ready-to-use 的 JSON，可直接注入 OpenClaw 的 System Prompt。
 """
@@ -15,11 +15,11 @@ from datetime import datetime
 from engine.config import OUTPUT_DIR, SHORT_TERM_MEMORY_PATH
 
 # mood 调整幅度
-MOOD_IMPULSE_DELTA = 0.05  # 每次Impulsefired对 mood 的影响
+MOOD_IMPULSE_DELTA = 0.05  # 每次冲动触发对 mood 的影响
 
 
 # ================================================================
-# 10 种情绪Intensity等级 (Emotional Intensity Levels)
+# 10 种情绪烈度等级 (Emotional Intensity Levels)
 # ================================================================
 INTENSITY_LEVELS = [
     # (等级名, 最低强度阈值, Prompt 风格描述)
@@ -37,22 +37,22 @@ INTENSITY_LEVELS = [
 
 
 # ================================================================
-# Layer 4 Output Translator
+# Layer 4 输出翻译器
 # ================================================================
 class Layer4Output:
     """
-    将内部ImpulseStatus翻译为外部可执行的 JSON 指令。
+    将内部冲动状态翻译为外部可执行的 JSON 指令。
     """
 
     def __init__(self):
         self.last_output = None
         self.output_count = 0
 
-        # Ensure output directory exists
+        # 确保输出目录存在
         os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     def _classify_intensity(self, intensity: float) -> dict:
-        """根据Impulse强度匹配情绪Intensity等级。"""
+        """根据冲动强度匹配情绪烈度等级。"""
         matched = INTENSITY_LEVELS[0]
         for level in INTENSITY_LEVELS:
             if intensity >= level[1]:
@@ -64,7 +64,7 @@ class Layer4Output:
         }
 
     def _determine_valence(self, impulse_name: str) -> str:
-        """根据Impulse名称判断正负极性。"""
+        """根据冲动名称判断正负极性。"""
         negative_prefixes = [
             "complain", "snap", "withdraw", "ghosting", "passive",
             "cry", "self_blame", "jealousy", "overthink", "rage",
@@ -97,13 +97,13 @@ class Layer4Output:
     def tick(self, winners: list, mood_valence: float = 0.0,
              active_sensors: list = None, membrane_state: dict = None) -> dict:
         """
-        将WinnersImpulse打包为完整的 JSON 输出。
+        将胜出冲动打包为完整的 JSON 输出。
 
         Args:
-            winners: Layer 3 输出的WinnersImpulse列表
-            mood_valence: 当前Mood底色
-            active_sensors: 当前active的传感器列表（可选，用于上下文）
-            membrane_state: Layer 2 膜电位Status（可选，用于调试）
+            winners: Layer 3 输出的胜出冲动列表
+            mood_valence: 当前心境底色
+            active_sensors: 当前激活的传感器列表（可选，用于上下文）
+            membrane_state: Layer 2 膜电位状态（可选，用于调试）
 
         Returns:
             output_json: 完整的决策输出字典
@@ -125,14 +125,14 @@ class Layer4Output:
             self.last_output = output
             return output
 
-        # 主Impulse (最强)
+        # 主冲动 (最强)
         primary = winners[0]
         primary_intensity = primary["intensity"]
 
-        # 次要Impulse (如果有)
+        # 次要冲动 (如果有)
         secondary = winners[1] if len(winners) > 1 else None
 
-        # 情绪Intensity
+        # 情绪烈度
         intensity_info = self._classify_intensity(primary_intensity)
 
         # 极性判断
@@ -178,7 +178,7 @@ class Layer4Output:
         if active_sensors:
             output["_debug_active_sensors"] = active_sensors[:10]  # 只取前10个
 
-        # 根据Impulse valence 更新 mood_valence
+        # 根据冲动 valence 更新 mood_valence
         if output.get("should_speak"):
             self._update_mood_from_impulse(primary_valence, mood_valence)
 
@@ -193,18 +193,18 @@ class Layer4Output:
 
         # 核心情绪指令
         parts.append(f"[MIND ENGINE STATE]")
-        parts.append(f"当前情绪Intensity: {intensity_info['level_name'].upper()}")
+        parts.append(f"当前情绪烈度: {intensity_info['level_name'].upper()}")
         parts.append(f"风格要求: {intensity_info['style_prompt']}")
-        parts.append(f"Mood底色: {'负面' if mood_valence < -0.2 else '正面' if mood_valence > 0.2 else '中性'} ({mood_valence:+.2f})")
+        parts.append(f"心境底色: {'负面' if mood_valence < -0.2 else '正面' if mood_valence > 0.2 else '中性'} ({mood_valence:+.2f})")
         parts.append(f"")
 
-        # 主Impulse
-        parts.append(f"主要Impulse: {primary['name']} (强度: {primary['intensity']:.2f})")
+        # 主冲动
+        parts.append(f"主要冲动: {primary['name']} (强度: {primary['intensity']:.2f})")
 
-        # 次要Impulse (内心纠结)
+        # 次要冲动 (内心纠结)
         if secondary:
-            parts.append(f"次要Impulse (内心纠结): {secondary['name']} (强度: {secondary['intensity']:.2f})")
-            parts.append(f"注意：你的内心正在这两种Impulse之间纠结，这应该体现在你的语气中。")
+            parts.append(f"次要冲动 (内心纠结): {secondary['name']} (强度: {secondary['intensity']:.2f})")
+            parts.append(f"注意：你的内心正在这两种冲动之间纠结，这应该体现在你的语气中。")
 
         # 环境上下文
         if active_sensors:
@@ -231,7 +231,7 @@ class Layer4Output:
             json.dump(output, f, ensure_ascii=False, indent=2)
 
     def _update_mood_from_impulse(self, valence: str, current_mood: float):
-        """根据Impulse的正负极性更新 ShortTermMemory 中的 mood_valence。"""
+        """根据冲动的正负极性更新 ShortTermMemory 中的 mood_valence。"""
         if valence == "positive":
             delta = MOOD_IMPULSE_DELTA
         elif valence == "negative":

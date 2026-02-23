@@ -2,9 +2,9 @@
 engine_supervisor.py — Engine Daemon
 Biomimetic Mind Engine
 
-Runs as standalone daemon, executing the five-layer pipeline every TICK_INTERVAL_SEC.
+Runs as a standalone daemon, executing the five-layer pipeline every TICK_INTERVAL_SEC.
 Only persists results when an impulse breaches threshold (should_speak=True),
-notifying the Node.js observer to initiate proactive conversation.
+notifying the Node.js observer for proactive conversation.
 """
 
 import time
@@ -53,7 +53,7 @@ class Supervisor:
         signal.signal(signal.SIGTERM, self.shutdown)
 
     def _init_decay_tracking(self):
-        """On startup, scan current non-zero decayable states and start timing"""
+        """On startup, scan non-zero decayable states and start timing"""
         try:
             with open(self.sensor_file) as f:
                 data = json.load(f)
@@ -136,18 +136,18 @@ class Supervisor:
             pass
         
     def shutdown(self, signum, frame):
-        print("\n[Supervisor] Received termination signal, shutting down safely...")
+        print("\n[Supervisor] Received termination signal, shutting down...")
         self.running = False
         
     def run(self):
         print("=========================================================")
         print("  🧠 MindCore Supervisor (Subconscious Daemon) Started")
         print(f"  Frequency: {TICK_INTERVAL_SEC} sec/Tick")
-        print(f"  Monitoring: {OUTPUT_DIR} (writes only when impulse breaches threshold)")
+        print(f"  Monitor: {OUTPUT_DIR} (writes only when impulse breaches threshold)")
         print(f"  Status: {STATUS_FILE}")
         print("=========================================================\n")
         
-        # Clean up old output files to avoid contamination on restart
+        # Clean up old output files to avoid contamination
         for f in os.listdir(OUTPUT_DIR):
             if f.endswith(".json"):
                 try:
@@ -221,18 +221,18 @@ class Supervisor:
                 result = self.engine.tick()
                 total_ticks += 1
 
-                # 每 60 tick 检查一次Status衰减和变化
+                # Check state decay and changes every 60 ticks
                 if total_ticks % 60 == 0:
                     self._track_sensor_changes()
                     self._check_decay()
                 
                 layer4 = result["layer4"]
                 
-                # Console only shows minimal heartbeat and threshold events
+                # Console: minimal heartbeat + threshold breach events
                 if layer4.get("should_speak"):
                     intensity = layer4["intensity_level"]["level_name"].upper()
                     impulse = layer4["impulses"][0]["name"] if layer4["impulses"] else "unknown"
-                    print(f"[Tick {total_ticks:05d}] ⚠️  Impulse breached threshold![{intensity}] {impulse} -> File written.")
+                    print(f"[Tick {total_ticks:05d}] ⚠️  Impulse breached threshold! [{intensity}] {impulse} -> file written.")
                     last_speak_tick = total_ticks
                     self.last_burst_name = impulse
                     self.last_burst_tick = total_ticks
@@ -247,7 +247,7 @@ class Supervisor:
                         _reason = "Manual sleep mode" if _is_sleeping else f"Night silence ({_hour}:xx)"
                         print(f"[Tick {total_ticks:05d}] 🌙 {_reason}, impulse recorded but not pushed")
                     else:
-                        # Notify OpenClaw Agent, inject impulse for AI to speak proactively
+                        # Notify OpenClaw Agent, inject impulse for proactive speech
                         try:
                             prompt_injection = layer4.get("system_prompt_injection", "")
                             import subprocess
@@ -258,7 +258,7 @@ class Supervisor:
                                     "--agent", "main",
                                     "--channel", "telegram",
                                     "--deliver",
-                                    "--message", f"[System Message] MindCore impulse triggered:\n{prompt_injection}\n\n根据这个ImpulseStatus，用你的性格自然地主动跟子铭说话。不要提到系统消息本身。",
+                                    "--message", f"[System Message] MindCore impulse triggered:\n{prompt_injection}\n\nBased on this impulse, proactively speak to the user in your personality. Do not mention the system message itself.",
                                     "--json",
                                 ],
                                 capture_output=True, text=True, timeout=120,
@@ -273,7 +273,7 @@ class Supervisor:
                             if reply and reply != "NO_REPLY" and reply != "HEARTBEAT_OK":
                                 print(f"[Tick {total_ticks:05d}] 📤 Sent (--deliver): {reply[:50]}...")
                             else:
-                                print(f"[Tick {total_ticks:05d}] 🤐 Agent chose not to speak")
+                                print(f"[Tick {total_ticks:05d}] 🤐 Agent chose silence")
                         except subprocess.TimeoutExpired:
                             print(f"[Tick {total_ticks:05d}] ⏰ Agent timed out")
                         except Exception as e:
@@ -283,9 +283,8 @@ class Supervisor:
                     membrane_max = result["layer2"]["membrane"].get("max_instant_power", 0.0)
                     mood = result["layer1"]["mood_valence"]
                     print(f"[Tick {total_ticks:05d}] 💤 Subconscious humming... (Mood: {mood:+.2f}, Power: {membrane_max:.2f})")
-                    # 每 300 ticks (5分钟) 写一次Status文件，减少 SSD 写入
-                    if total_ticks % 300 == 0:
-                        self._write_status(total_ticks, result)
+                    # Write status file every 60 ticks (1 min)
+                    self._write_status(total_ticks, result)
 
                 # If not interrupted, sleep until next tick
                 elapsed = time.time() - start_time
@@ -296,9 +295,9 @@ class Supervisor:
                 print(f"\n[Supervisor] Critical error: {e}")
                 import traceback
                 traceback.print_exc()
-                time.sleep(5)  # Error时别太疯，睡5秒再试
+                time.sleep(5)  # Don't panic on error, sleep 5s then retry
                 
-        print(f"[Supervisor] Exiting. Total ticks: {total_ticks} cycles.")
+        print(f"[Supervisor] Exiting. Total: {total_ticks} cycles.")
         sys.exit(0)
 
 if __name__ == "__main__":

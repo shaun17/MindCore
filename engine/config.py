@@ -1,59 +1,59 @@
 """
-config.py — Global Hyperparameters
-Biomimetic Mind Engine
+config.py — 全局超参数定义 (Global Hyperparameters)
+仿生情感心智引擎 (Biomimetic Mind Engine)
 
-All tunable parameters are centralized here. No magic numbers in other files.
+所有可调参数集中于此，禁止在其他文件中硬编码魔法数字。
 """
 
 import numpy as np
 import math
 
 # ============================================================
-# System-Level Parameters
+# 系统级参数
 # ============================================================
-TICK_INTERVAL_SEC = 1.0          # Main loop tick interval (seconds)
+TICK_INTERVAL_SEC = 1.0          # 引擎主循环每 tick 间隔（秒）
 
 # ============================================================
-# Layer 0: Noise Generator Node Counts
+# Layer 0: 噪声发生器节点数
 # ============================================================
-PINK_NOISE_NODES   = 1000       # Pink noise node count
-OU_PROCESS_NODES   = 1000       # Ornstein-Uhlenbeck node count
-HAWKES_NODES       = 500        # Hawkes process node count
-MARKOV_NODES       = 500        # Markov chain node count
+PINK_NOISE_NODES   = 1000       # 粉红噪声节点数
+OU_PROCESS_NODES   = 1000       # Ornstein-Uhlenbeck 节点数
+HAWKES_NODES       = 500        # 霍克斯过程节点数
+MARKOV_NODES       = 500        # 马尔可夫链节点数
 TOTAL_LAYER0_NODES = PINK_NOISE_NODES + OU_PROCESS_NODES + HAWKES_NODES + MARKOV_NODES  # 3000
 
 # ============================================================
-# Engine 1: Pink Noise Parameters (1/f Noise)
+# 引擎 1: 粉红噪声参数 (Pink Noise / 1/f Noise)
 # ============================================================
-PINK_NOISE_NUM_OCTAVES = 16     # Voss-McCartney algorithm octave layers
-                                 # More → stronger long-range correlation, smoother mood baseline
+PINK_NOISE_NUM_OCTAVES = 16     # Voss-McCartney 算法的叠加层数
+                                 # 越多 → 长程相关性越强，情绪底色越平滑
 
 # ============================================================
-# Engine 2: Ornstein-Uhlenbeck Process Parameters
+# 引擎 2: Ornstein-Uhlenbeck 过程参数
 # ============================================================
-OU_THETA = 0.15                 # Mean-reversion rate (rubber band force)
-                                 # Higher → faster return to baseline after deviation
-OU_MU    = 0.0                  # Physiological baseline (normal state mean)
-OU_SIGMA = 0.3                  # Random perturbation intensity
-                                 # Higher → more volatile fluctuations
-OU_DT    = 1.0                  # Discretization time step (corresponds to 1 tick)
+OU_THETA = 0.15                 # 恢复速率 (橡皮筋弹力)
+                                 # 越大 → 偏离后回归基线越快
+OU_MU    = 0.0                  # 生理基线 (正常状态均值)
+OU_SIGMA = 0.3                  # 随机扰动强度
+                                 # 越大 → 波动越剧烈
+OU_DT    = 1.0                  # 离散化时间步长 (对应 1 tick)
 
 # ============================================================
-# Engine 3: Hawkes Process Parameters
+# 引擎 3: 霍克斯过程参数 (Hawkes Process)
 # ============================================================
-HAWKES_MU0   = 0.02             # Base firing probability (very low, quiet most of the time)
-HAWKES_ALPHA = 0.5              # Post-trigger excitation intensity spike
-HAWKES_BETA  = 1.0              # Excitation intensity exponential decay rate
-                                 # alpha/beta < 1 ensures the process doesn't explode
-HAWKES_HISTORY_WINDOW = 50      # Only keep last N trigger events (memory optimization)
+HAWKES_MU0   = 0.02             # 基础触发概率 (极低，保证大部分时间安静)
+HAWKES_ALPHA = 0.5              # 每次触发后的激发强度飙升量
+HAWKES_BETA  = 1.0              # 激发强度的指数衰减速率
+                                 # α/β < 1 保证过程不会爆炸
+HAWKES_HISTORY_WINDOW = 50      # 只保留最近 N 次触发历史 (节省内存)
 
 # ============================================================
-# Engine 4: Markov Chain Parameters
+# 引擎 4: 马尔可夫链参数 (Markov Chain)
 # ============================================================
-MARKOV_STATES = ["idle", "focused", "reminiscing"]  # Discrete subconscious states
+MARKOV_STATES = ["idle", "focused", "reminiscing"]  # 离散潜意识状态
 MARKOV_NUM_STATES = len(MARKOV_STATES)
 
-# State transition probability matrix P[i][j] = P(X_{n+1}=j | X_n=i)
+# 状态转移概率矩阵 P[i][j] = P(X_{n+1}=j | X_n=i)
 #                    idle   focused  reminiscing
 MARKOV_TRANSITION = np.array([
     [0.70,  0.20,    0.10],     # idle →
@@ -61,57 +61,57 @@ MARKOV_TRANSITION = np.array([
     [0.20,  0.10,    0.70],     # reminiscing →
 ], dtype=np.float64)
 
-# Float output values for each state: used to convert to continuous tensor
+# 每个状态映射到的浮点输出值：用于转换为连续张量
 MARKOV_STATE_VALUES = np.array([0.0, 0.6, 1.0], dtype=np.float64)
-# idle=0.0 (blank, no output), focused=0.6 (moderate), reminiscing=1.0 (high-energy recall)
+# idle=0.0 (放空无输出), focused=0.6 (中等), reminiscing=1.0 (高能回忆)
 
 # ============================================================
-# Circadian Rhythm Parameters (Circadian Modulation)
+# 昼夜生物钟参数 (Circadian Modulation)
 # ============================================================
-CIRCADIAN_PEAK_HOUR   = 21.0    # Peak activity hour (9 PM)
-CIRCADIAN_TROUGH_HOUR = 4.0     # Minimum activity hour (4 AM)
-CIRCADIAN_MIN_MULT    = 0.05    # Minimum multiplier at trough (near-sleep)
-CIRCADIAN_MAX_MULT    = 1.5     # Maximum multiplier at peak
+CIRCADIAN_PEAK_HOUR   = 21.0    # 活跃度峰值时刻 (晚9点)
+CIRCADIAN_TROUGH_HOUR = 4.0     # 活跃度谷底时刻 (凌晨4点)
+CIRCADIAN_MIN_MULT    = 0.05    # 谷底时的最低乘数 (接近沉睡)
+CIRCADIAN_MAX_MULT    = 1.5     # 峰值时的最高乘数
 
 # ============================================================
-# Layer 1: Sensor Node Counts
+# Layer 1: 感知节点数
 # ============================================================
-LAYER1_BODY_NODES    = 50       # Body/physiological switches
-LAYER1_ENV_NODES     = 50       # Environment switches
-LAYER1_SOCIAL_NODES  = 50       # Social/context switches
+LAYER1_BODY_NODES    = 50       # 身体/生理开关
+LAYER1_ENV_NODES     = 50       # 环境开关
+LAYER1_SOCIAL_NODES  = 50       # 社交/上下文开关
 TOTAL_LAYER1_NODES   = LAYER1_BODY_NODES + LAYER1_ENV_NODES + LAYER1_SOCIAL_NODES  # 150
 
 # ============================================================
-# Layer 2: Impulse Node Count & Burst Tuning
+# Layer 2: 冲动节点数与触发频率 (Burst Tuning)
 # ============================================================
-TOTAL_LAYER2_NODES = 150        # Total subconscious impulse count
+TOTAL_LAYER2_NODES = 150        # 潜意识冲动总数
 
-# Base firing threshold offset (controls overall speaking frequency)
-# - 12.5: Default realistic mode (~2-3 bursts/hour)
-# - 11.0: Active mode (~1 burst/10 minutes)
-# - 10.0: Burst test mode (~1 burst/2 minutes)
+# 基础触发门槛偏移量 (控制整体发言频率)
+# - 12.5: 默认现实模式 (平均约 2~3次/小时)
+# - 11.0: 活跃模式 (平均约 1次/10分钟)
+# - 10.0: 测试爆字模式 (平均约 1次/2分钟)
 BURST_BASE_OFFSET = 12.5
 
 # ============================================================
-# Layer 3: Personality Gate
+# Layer 3: 性格闸门
 # ============================================================
-TOTAL_LAYER3_NODES = 150        # 1:1 mapping with Layer 2
-PERSONALITY_INIT_WEIGHT = 0.5   # Initial personality weight (blank slate)
+TOTAL_LAYER3_NODES = 150        # 与 Layer 2 一一对应
+PERSONALITY_INIT_WEIGHT = 0.5   # 初始性格权重 (白纸状态)
 
 # ============================================================
-# Layer 4: Output Template
+# Layer 4: 输出模板
 # ============================================================
-TOTAL_LAYER4_NODES = 10         # Output prompt template count
+TOTAL_LAYER4_NODES = 10         # 输出 Prompt 模板数
 
 # ============================================================
-# Psychological Dynamics Parameters
+# 心理动力学参数 (Section 5 补丁)
 # ============================================================
-MOOD_DECAY_RATE = 0.9998        # Per-tick mood_valence decay coefficient (~58 min half-life)
-COMFORT_BASE_DELTA = 0.2        # Base healing power of comforting interactions
-HABITUATION_HALFLIFE_HOURS = 24 # Habituation half-life (hours)
+MOOD_DECAY_RATE = 0.9998        # mood_valence 每 tick 衰减系数（半衰期 ~58 分钟）
+COMFORT_BASE_DELTA = 0.2        # 安慰行为的基础修复力
+HABITUATION_HALFLIFE_HOURS = 24 # 习惯化半衰期（小时）
 
 # ============================================================
-# Data File Paths
+# 数据文件路径
 # ============================================================
 import os
 _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

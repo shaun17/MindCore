@@ -61,6 +61,7 @@ Layer 4: Output Template
 
 For detailed architecture, see [ARCHITECTURE.md](./ARCHITECTURE.md).
 For customizing sensors, impulses, and personality, see [CUSTOMIZATION.md](./CUSTOMIZATION.md).
+For integrating with your AI Agent (SOUL.md, TOOLS.md, sensor updates), see [INTEGRATION.md](./INTEGRATION.md).
 
 ## 🚀 Quick Start
 
