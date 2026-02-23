@@ -157,6 +157,26 @@ MindCore/
 ├── ARCHITECTURE.md           # Detailed architecture doc
 └── CHANGELOG.md              # Changelog
 ```
+## 🤝 Contributing
+
+MindCore is an early-stage project and contributions are very welcome! Here are some areas where you can help:
+
+| Area | Difficulty | Description |
+|---|---|---|
+| 🧩 **New Impulses** | Easy | Add new thoughts to `IMPULSE_NAMES` in `layer2_impulses.py` |
+| 🌐 **Real Sensor Sources** | Medium | Connect weather APIs, calendars, fitness trackers to Layer 1 |
+| 🔌 **Agent Adapters** | Medium | Add support for Discord, WeChat, Slack, etc. |
+| 📊 **Visualization** | Medium | Build a real-time dashboard showing impulse probability heatmaps |
+| 🧠 **RL Personality** | Advanced | Implement automatic personality weight tuning from user feedback |
+| ⚡ **Performance** | Advanced | GPU acceleration, vectorized Hawkes process, etc. |
+
+**How to contribute:**
+1. Fork the repo
+2. Create a feature branch (`git checkout -b feat/my-new-impulse`)
+3. Make your changes (see [CUSTOMIZATION.md](./CUSTOMIZATION.md) for how layers work)
+4. Submit a Pull Request
+
+Even small contributions like fixing typos, improving docs, or adding a single new impulse are appreciated!
 
 ## 📜 License
 
