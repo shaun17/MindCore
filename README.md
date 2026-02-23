@@ -144,7 +144,22 @@ MindCore/
 
 ## 📜 License
 
-MIT
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+
+You are free to:
+- ✅ 个人使用、学习、研究
+- ✅ 修改代码并贡献回社区
+- ✅ 在自己的非商业项目中使用
+
+但是：
+- ⚠️ 如果你修改了 MindCore 并部署为服务，**你必须开源你的修改**
+- ⚠️ 基于 MindCore 的衍生作品也必须使用 AGPL-3.0 许可
+
+### 🤝 商业授权
+
+如果你希望在商业产品中使用 MindCore（例如：AI 陪伴硬件、商业 Bot 服务等），但不希望受 AGPL 的开源要求约束，请联系作者获取**商业许可证**：
+
+📧 联系方式：[请在此填写你的联系邮箱]
 
 ---
 
