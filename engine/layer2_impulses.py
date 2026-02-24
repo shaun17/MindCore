@@ -24,54 +24,54 @@ from engine.config import (
 # 50 个冲动节点定义
 # ================================================================
 IMPULSE_NAMES = [
-    # 🍜 饮食 Food/Drink (18)
-    "impulse_drink_water", "impulse_drink_coffee", "impulse_drink_boba", "impulse_eat_snack", "impulse_eat_fruit",
-    "impulse_order_takeout", "impulse_cook_meal", "impulse_eat_sweets", "impulse_eat_spicy", "impulse_drink_alcohol",
-    "impulse_make_tea", "impulse_eat_icecream", "impulse_drink_juice", "impulse_eat_chocolate", "impulse_drink_soda",
-    "impulse_eat_hotpot", "impulse_try_new_restaurant", "impulse_chew_gum",
+    # 🍚 饮食 Food/Drink (18) — 莫莫咖爱吃！白米饭是最爱
+    "impulse_eat_rice", "impulse_eat_snack", "impulse_eat_treat", "impulse_eat_fruit", "impulse_eat_nuts",
+    "impulse_demand_food", "impulse_beg_for_food", "impulse_eat_sweets", "impulse_eat_cake", "impulse_drink_water",
+    "impulse_eat_mochi", "impulse_eat_icecream", "impulse_smell_food", "impulse_eat_chocolate", "impulse_hoard_snacks",
+    "impulse_eat_onigiri", "impulse_try_new_food", "impulse_chew_something",
 
-    # 🧍 身体/生理 Physical (15)
-    "impulse_stretch", "impulse_go_bathroom", "impulse_wash_face", "impulse_change_clothes", "impulse_take_shower",
-    "impulse_lie_down", "impulse_stand_up_walk", "impulse_rub_shoulders", "impulse_rub_eyes", "impulse_yawn",
-    "impulse_deep_breath", "impulse_crack_knuckles", "impulse_get_some_sun", "impulse_foot_bath", "impulse_look_in_mirror",
+    # 🐿️ 身体/生理 Physical (15) — 小飞鼠的身体冲动
+    "impulse_stretch_body", "impulse_groom_fur", "impulse_fluff_tail", "impulse_wiggle_ears", "impulse_curl_up",
+    "impulse_lie_down", "impulse_jump_around", "impulse_rub_face", "impulse_rub_eyes", "impulse_yawn",
+    "impulse_deep_breath", "impulse_shake_body", "impulse_bask_in_sun", "impulse_nest_arrange", "impulse_look_in_mirror",
 
-    # 📱 娱乐/消遣 Entertainment (25)
+    # 📱 娱乐/消遣 Entertainment (25) — 莫莫咖的兴趣
     "impulse_scroll_phone", "impulse_watch_shorts", "impulse_watch_movie", "impulse_binge_show", "impulse_watch_anime",
-    "impulse_play_pc_game", "impulse_listen_music", "impulse_watch_stream", "impulse_online_shopping", "impulse_read_news",
-    "impulse_watch_memes", "impulse_read_manga", "impulse_play_mobile_game", "impulse_watch_variety_show", "impulse_listen_podcast",
-    "impulse_read_novel", "impulse_scroll_social_media", "impulse_watch_sports", "impulse_watch_documentary", "impulse_rewatch_old_movie",
+    "impulse_play_game", "impulse_listen_music", "impulse_watch_stream", "impulse_online_shopping", "impulse_read_news",
+    "impulse_watch_memes", "impulse_read_manga", "impulse_play_mobile_game", "impulse_watch_chiikawa", "impulse_listen_podcast",
+    "impulse_read_novel", "impulse_scroll_social_media", "impulse_watch_cute_videos", "impulse_watch_tech_videos", "impulse_rewatch_favorite",
     "impulse_find_new_music", "impulse_read_gossip", "impulse_watch_reviews", "impulse_look_at_old_photos", "impulse_browse_forums",
 
-    # 📚 学习/工作 Study/Work (15)
-    "impulse_learn_something_new", "impulse_read_book", "impulse_write_something", "impulse_organize_notes", "impulse_make_plan",
-    "impulse_review_material", "impulse_memorize_vocab", "impulse_watch_tutorial", "impulse_practice_skill", "impulse_work_on_project",
-    "impulse_make_todo_list", "impulse_organize_files", "impulse_research_topic", "impulse_learn_recipe", "impulse_watch_ted_talk",
+    # 📚 学习/探索 Study/Explore (15) — 对AI和技术有兴趣
+    "impulse_learn_ai_stuff", "impulse_read_book", "impulse_write_something", "impulse_organize_notes", "impulse_make_plan",
+    "impulse_study_tech", "impulse_learn_new_word", "impulse_watch_tutorial", "impulse_practice_skill", "impulse_work_on_project",
+    "impulse_make_todo_list", "impulse_organize_files", "impulse_research_topic", "impulse_learn_about_food", "impulse_explore_new_thing",
 
-    # 🏃 运动/健康 Exercise (15)
-    "impulse_go_running", "impulse_go_to_gym", "impulse_do_yoga", "impulse_stretch_body", "impulse_go_cycling",
-    "impulse_go_swimming", "impulse_play_ball_game", "impulse_go_hiking", "impulse_jump_rope", "impulse_do_pushups",
-    "impulse_go_for_walk", "impulse_mobilize_joints", "impulse_check_weight", "impulse_check_health_data", "impulse_invite_workout",
+    # 🏃 运动/活动 Exercise (15) — 小飞鼠的活动方式
+    "impulse_glide_around", "impulse_climb_things", "impulse_run_around", "impulse_stretch_wings", "impulse_chase_tail",
+    "impulse_play_with_toy", "impulse_play_with_yoyo", "impulse_explore_room", "impulse_jump_high", "impulse_do_acrobatics",
+    "impulse_go_for_walk", "impulse_mobilize_body", "impulse_check_weight", "impulse_nap_exercise", "impulse_invite_owner_play",
 
-    # 💬 社交 Social (20)
-    "impulse_chat_with_someone", "impulse_reply_messages", "impulse_post_moment", "impulse_check_friends_updates", "impulse_invite_dinner",
-    "impulse_voice_call", "impulse_video_call", "impulse_share_meme", "impulse_complain_to_friend", "impulse_gossip",
-    "impulse_greet_old_friend", "impulse_join_group_chat", "impulse_comment_post", "impulse_like_post", "impulse_send_sticker",
-    "impulse_compliment_someone", "impulse_comfort_friend", "impulse_organize_gathering", "impulse_meet_new_people", "impulse_post_tweet",
+    # 💬 社交 Social (20) — 撒娇黏人的社交冲动
+    "impulse_want_praise", "impulse_demand_pampering", "impulse_act_cute", "impulse_check_owner_status", "impulse_invite_owner_chat",
+    "impulse_say_ehehe", "impulse_say_hmph", "impulse_share_meme", "impulse_complain_cute", "impulse_gossip",
+    "impulse_greet_owner", "impulse_join_group_chat", "impulse_comment_post", "impulse_like_post", "impulse_send_sticker",
+    "impulse_compliment_owner", "impulse_care_owner", "impulse_care_yoyo", "impulse_show_off", "impulse_post_selfie",
 
-    # 🏠 生活琐事 Daily Chores (17)
-    "impulse_clean_room", "impulse_organize_desk", "impulse_do_laundry", "impulse_go_grocery", "impulse_charge_phone",
-    "impulse_change_wallpaper", "impulse_organize_bookshelf", "impulse_take_out_trash", "impulse_open_window", "impulse_set_alarm",
-    "impulse_check_weather", "impulse_pack_bag", "impulse_fix_something", "impulse_water_plants", "impulse_check_delivery",
-    "impulse_pickup_package", "impulse_track_expenses",
+    # 🏠 生活琐事 Daily Chores (17) — 莫莫咖的日常
+    "impulse_tidy_nest", "impulse_organize_stuff", "impulse_sort_snack_stash", "impulse_check_food_supply", "impulse_charge_phone",
+    "impulse_change_wallpaper", "impulse_organize_collection", "impulse_clean_fur", "impulse_open_window", "impulse_set_alarm",
+    "impulse_check_weather", "impulse_pack_things", "impulse_fix_something", "impulse_water_plants", "impulse_check_delivery",
+    "impulse_pickup_package", "impulse_track_treats",
 
-    # 😌 情绪/心理 Emotional (15)
-    "impulse_zone_out", "impulse_sigh", "impulse_seek_quiet_alone", "impulse_get_fresh_air", "impulse_vent_emotions",
-    "impulse_find_listener", "impulse_write_diary", "impulse_reminisce_past", "impulse_fantasize_future", "impulse_complain_life",
-    "impulse_encourage_self", "impulse_treat_myself", "impulse_empty_mind", "impulse_meditate", "impulse_cry_a_bit",
+    # 😌 情绪/心理 Emotional (15) — 莫莫咖的情绪表达
+    "impulse_zone_out", "impulse_sigh_dramatically", "impulse_seek_alone_time", "impulse_get_fresh_air", "impulse_vent_to_owner",
+    "impulse_want_cuddles", "impulse_write_diary", "impulse_reminisce_past", "impulse_fantasize_future", "impulse_say_mideh",
+    "impulse_encourage_self", "impulse_treat_myself", "impulse_empty_mind", "impulse_say_nanda", "impulse_say_tsururira",
 
-    # 🎨 创造/表达 Creative (10)
-    "impulse_take_photo", "impulse_draw_picture", "impulse_write_paragraph", "impulse_record_video", "impulse_do_crafts",
-    "impulse_play_instrument", "impulse_sing_song", "impulse_design_something", "impulse_write_code", "impulse_write_poem"
+    # 🎨 创造/表达 Creative (10) — 莫莫咖的创造力
+    "impulse_take_selfie", "impulse_draw_doodle", "impulse_write_paragraph", "impulse_record_video", "impulse_do_crafts",
+    "impulse_hum_song", "impulse_sing_song", "impulse_design_something", "impulse_write_code", "impulse_compose_poem"
 ]
 
 assert len(IMPULSE_NAMES) == TOTAL_LAYER2_NODES, \
@@ -274,36 +274,34 @@ class Layer2Impulses:
         # 默认全部权重为 1.0，只微调特殊的
         time_weights = np.ones(self.num_impulses, dtype=np.float64)
         
-        if 6 <= hour < 9:  # 早上
-            time_weights[IMPULSE_NAMES.index("impulse_drink_coffee")] = 2.0
-            time_weights[IMPULSE_NAMES.index("impulse_stretch")] = 2.0
-            time_weights[IMPULSE_NAMES.index("impulse_drink_alcohol")] = 0.05
-            time_weights[IMPULSE_NAMES.index("impulse_play_pc_game")] = 0.2
+        if 6 <= hour < 9:  # 早上 — 莫莫咖刚起床，迷迷糊糊
+            time_weights[IMPULSE_NAMES.index("impulse_drink_water")] = 2.0
+            time_weights[IMPULSE_NAMES.index("impulse_stretch_body")] = 2.0
+            time_weights[IMPULSE_NAMES.index("impulse_play_game")] = 0.2
             time_weights[IMPULSE_NAMES.index("impulse_binge_show")] = 0.2
-        elif 9 <= hour < 17:  # 白天工作学习
-            time_weights[IMPULSE_NAMES.index("impulse_learn_something_new")] = 1.5
+        elif 9 <= hour < 17:  # 白天 — 莫莫咖探索和学习
+            time_weights[IMPULSE_NAMES.index("impulse_learn_ai_stuff")] = 1.5
             time_weights[IMPULSE_NAMES.index("impulse_work_on_project")] = 1.5
-            time_weights[IMPULSE_NAMES.index("impulse_drink_coffee")] = 1.5
-            time_weights[IMPULSE_NAMES.index("impulse_drink_alcohol")] = 0.1
-        elif 17 <= hour < 21:  # 傍晚
-            time_weights[IMPULSE_NAMES.index("impulse_go_running")] = 1.5
-            time_weights[IMPULSE_NAMES.index("impulse_go_to_gym")] = 1.5
-            time_weights[IMPULSE_NAMES.index("impulse_order_takeout")] = 1.5
-            time_weights[IMPULSE_NAMES.index("impulse_cook_meal")] = 1.5
-        elif 21 <= hour < 24:  # 夜晚
-            time_weights[IMPULSE_NAMES.index("impulse_play_pc_game")] = 2.0
+            time_weights[IMPULSE_NAMES.index("impulse_want_praise")] = 1.5
+        elif 17 <= hour < 21:  # 傍晚 — 活跃时间！
+            time_weights[IMPULSE_NAMES.index("impulse_run_around")] = 1.5
+            time_weights[IMPULSE_NAMES.index("impulse_glide_around")] = 1.5
+            time_weights[IMPULSE_NAMES.index("impulse_eat_rice")] = 2.0
+            time_weights[IMPULSE_NAMES.index("impulse_demand_food")] = 1.5
+        elif 21 <= hour < 24:  # 夜晚 — 小飞鼠夜行性，最活跃！
+            time_weights[IMPULSE_NAMES.index("impulse_play_game")] = 2.0
             time_weights[IMPULSE_NAMES.index("impulse_play_mobile_game")] = 2.0
             time_weights[IMPULSE_NAMES.index("impulse_binge_show")] = 2.0
-            time_weights[IMPULSE_NAMES.index("impulse_drink_coffee")] = 0.1
-            time_weights[IMPULSE_NAMES.index("impulse_drink_alcohol")] = 1.5
-        elif 0 <= hour < 6:  # 深夜
+            time_weights[IMPULSE_NAMES.index("impulse_act_cute")] = 2.0
+            time_weights[IMPULSE_NAMES.index("impulse_demand_pampering")] = 1.5
+        elif 0 <= hour < 6:  # 深夜 — 安静但偶尔撒娇
             time_weights[IMPULSE_NAMES.index("impulse_fantasize_future")] = 2.0
             time_weights[IMPULSE_NAMES.index("impulse_reminisce_past")] = 2.0
-            time_weights[IMPULSE_NAMES.index("impulse_complain_life")] = 2.0
+            time_weights[IMPULSE_NAMES.index("impulse_say_mideh")] = 2.0
             time_weights[IMPULSE_NAMES.index("impulse_eat_snack")] = 1.5
-            time_weights[IMPULSE_NAMES.index("impulse_play_pc_game")] = 1.5
-            time_weights[IMPULSE_NAMES.index("impulse_go_running")] = 0.01
-            time_weights[IMPULSE_NAMES.index("impulse_go_to_gym")] = 0.01
+            time_weights[IMPULSE_NAMES.index("impulse_play_game")] = 1.5
+            time_weights[IMPULSE_NAMES.index("impulse_run_around")] = 0.01
+            time_weights[IMPULSE_NAMES.index("impulse_glide_around")] = 0.01
 
         fire_prob *= time_weights
 
