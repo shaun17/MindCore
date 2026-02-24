@@ -14,6 +14,7 @@ layer0_noise.py — Layer 0: 绝对随机涌动层 (Stochastic Core)
 import numpy as np
 import math
 from datetime import datetime
+from engine.config import ENGINE_TIMEZONE
 from engine.config import (
     PINK_NOISE_NODES, PINK_NOISE_NUM_OCTAVES,
     OU_PROCESS_NODES, OU_THETA, OU_MU, OU_SIGMA, OU_DT,
@@ -268,7 +269,7 @@ def compute_circadian_multiplier(current_hour: float = None) -> float:
         乘数值，范围 [CIRCADIAN_MIN_MULT, CIRCADIAN_MAX_MULT]
     """
     if current_hour is None:
-        now = datetime.now()
+        now = datetime.now(ENGINE_TIMEZONE)
         current_hour = now.hour + now.minute / 60.0
 
     # 以 peak_hour 为余弦峰值，周期 24 小时

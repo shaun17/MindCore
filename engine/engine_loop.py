@@ -12,6 +12,7 @@ import time
 import json
 import numpy as np
 from datetime import datetime
+from engine.config import ENGINE_TIMEZONE
 
 from engine.config import (
     TICK_INTERVAL_SEC, SHORT_TERM_MEMORY_PATH,
@@ -105,7 +106,7 @@ class MindEngine:
         # 构建完整状态报告
         result = {
             "tick": self.tick_count,
-            "timestamp": datetime.now().isoformat(),
+            "timestamp": datetime.now(ENGINE_TIMEZONE).isoformat(),
             "layer0": {
                 "circadian": layer0_stats.get("circadian_multiplier", 1.0),
                 "hawkes_fires": layer0_stats.get("hawkes", {}).get("fired_count", 0),

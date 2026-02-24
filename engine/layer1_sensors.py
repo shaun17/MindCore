@@ -224,7 +224,8 @@ class Layer1Sensors:
         使用正弦函数和物理世界时间构建心智引擎底层的生机。
         """
         from datetime import datetime
-        now = datetime.now()
+        from engine.config import ENGINE_TIMEZONE
+        now = datetime.now(ENGINE_TIMEZONE)
         hour = now.hour + now.minute / 60.0
         time_elapsed = time.time()
 
