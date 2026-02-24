@@ -20,11 +20,10 @@ const BRIDGE_QUEUE_MAX = 3;
 const BRIDGE_STATE_FILE = 'bridge_rate_state.json';
 
 // --- 锁感知配置 ---
-// main session 的 jsonl.lock 文件路径，可通过环境变量覆盖
 const MAIN_SESSION_LOCK_PATH = process.env.OPENCLAW_MAIN_SESSION_LOCK
     || path.resolve(process.env.HOME || '/root', '.openclaw/qmd/sessions/main.jsonl.lock');
-const LOCK_CHECK_INTERVAL_MS = 10 * 1000;   // 锁释放轮询间隔：10 秒
-const LOCK_TIMEOUT_MS = 5 * 60 * 1000;      // 锁持续超时警告：5 分钟
+const LOCK_CHECK_INTERVAL_MS = 10 * 1000;
+const LOCK_TIMEOUT_MS = 5 * 60 * 1000;
 
 class BridgeRateLimiter {
     constructor(dataDir) {
@@ -33,18 +32,24 @@ class BridgeRateLimiter {
         this.deliveryTimestamps = [];
         this.queue = [];
         this._drainTimer = null;
-        this._lockWaitQueue = [];       // 因锁而等待的脉冲队列
-        this._lockPollTimer = null;     // 锁释放轮询定时器
-        this._lockDetectedAt = null;    // 首次检测到锁的时间
+        this._lockWaitQueue = [];
+        this._lockPollTimer = null;
+        this._lockDetectedAt = null;
+        this._deliverFn = null;  // W1: 当前投递函数（实例属性）
         this._loadState();
     }
 
+    // W4: 依赖 Node.js 单线程事件循环模型，如改为异步持久化需加互斥锁
     attempt(message, deliverFn) {
         const now = Date.now();
 
-        // --- 层 5: 锁感知（最高优先级，在频率检查之前） ---
+        // W1: 更新实例属性上的 deliverFn
+        this._deliverFn = deliverFn;
+
+        // --- 层 5: 锁感知（最高优先级） ---
         if (this._isMainSessionLocked()) {
             console.log(`[RateLimiter] 🔒 检测到 main session 写锁，脉冲暂缓投递`);
+            // W2: lockWaitQueue 每个 item 存储各自的 deliverFn
             this._lockWaitEnqueue(message, deliverFn);
             return { allowed: false, reason: 'main_session_locked' };
         }
@@ -66,11 +71,23 @@ class BridgeRateLimiter {
             return { allowed: false, reason: 'interval_too_short' };
         }
 
-        // --- 通过所有检查，投递 ---
-        this._recordDelivery(now);
-        deliverFn(message);
-        this._scheduleDrain(deliverFn);
+        // --- 通过所有检查 ---
+        // W3: 不立即 _recordDelivery，返回 confirm() 让调用方在投递成功后确认
+        const confirm = () => {
+            this._recordDelivery(now);
+        };
+        deliverFn(message, confirm);
+        this._scheduleDrain();
         return { allowed: true };
+    }
+
+    /**
+     * W3: 将消息重新入队（投递失败时由 OpenClawBridge 调用）
+     */
+    requeue(message) {
+        console.log(`[RateLimiter] 🔄 投递失败，消息重新入队`);
+        this._enqueue(message);
+        this._scheduleDrain();
     }
 
     getStatus() {
@@ -87,7 +104,8 @@ class BridgeRateLimiter {
             queueMax: BRIDGE_QUEUE_MAX,
             mainSessionLocked: locked,
             lockWaitQueueLength: this._lockWaitQueue.length,
-            lockDurationSec: this._lockDetectedAt ? ((now - this._lockDetectedAt) / 1000).toFixed(0) : null,
+            lockDurationSec: this._lockDetectedAt
+                ? ((now - this._lockDetectedAt) / 1000).toFixed(0) : null,
         };
     }
 
@@ -109,34 +127,32 @@ class BridgeRateLimiter {
         try {
             return fs.existsSync(MAIN_SESSION_LOCK_PATH);
         } catch (e) {
-            // 文件系统异常时保守处理：视为未锁定
             console.warn('[RateLimiter] ⚠️ 锁文件检测异常:', e.message);
             return false;
         }
     }
 
     _lockWaitEnqueue(message, deliverFn) {
-        // 记录首次检测到锁的时间
         if (!this._lockDetectedAt) {
             this._lockDetectedAt = Date.now();
         }
 
-        // 入队（复用同样的上限策略）
-        this._lockWaitQueue.push({ message, enqueuedAt: Date.now() });
+        // W2: 入队时存储各自的 deliverFn
+        this._lockWaitQueue.push({ message, deliverFn, enqueuedAt: Date.now() });
         while (this._lockWaitQueue.length > BRIDGE_QUEUE_MAX) {
             const dropped = this._lockWaitQueue.shift();
             console.log(`[RateLimiter] 🗑️  锁等待队列已满，丢弃最旧脉冲 (入队于 ${new Date(dropped.enqueuedAt).toISOString()})`);
         }
 
-        // 启动轮询定时器（如果尚未启动）
-        this._startLockPoll(deliverFn);
+        // 启动轮询定时器（如果尚未启动）— W1: 不再传参
+        this._startLockPoll();
     }
 
-    _startLockPoll(deliverFn) {
-        if (this._lockPollTimer) return; // 已在轮询
+    // W1: 使用 this._deliverFn / item.deliverFn 而非参数传递
+    _startLockPoll() {
+        if (this._lockPollTimer) return;
 
         this._lockPollTimer = setInterval(() => {
-            // 检查锁是否超时
             if (this._lockDetectedAt) {
                 const lockDuration = Date.now() - this._lockDetectedAt;
                 if (lockDuration > LOCK_TIMEOUT_MS) {
@@ -144,22 +160,20 @@ class BridgeRateLimiter {
                 }
             }
 
-            // 锁仍然存在 → 继续等待
             if (this._isMainSessionLocked()) return;
 
-            // 锁已释放 → 清理状态
             console.log('[RateLimiter] 🔓 写锁已释放，开始排出锁等待队列');
             this._lockDetectedAt = null;
             clearInterval(this._lockPollTimer);
             this._lockPollTimer = null;
 
-            // 逐条通过 attempt() 投递（仍受频率限制）
+            // W2: 逐条投递，使用各 item 自己存储的 deliverFn
             while (this._lockWaitQueue.length > 0) {
                 const item = this._lockWaitQueue.shift();
+                const fn = item.deliverFn || this._deliverFn;
                 console.log(`[RateLimiter] 📤 锁释放后投递脉冲 (锁等待队列剩余 ${this._lockWaitQueue.length})`);
-                const result = this.attempt(item.message, deliverFn);
+                const result = this.attempt(item.message, fn);
                 if (!result.allowed) {
-                    // 频率限制拦截了 → 已经入了普通队列，停止继续排出
                     break;
                 }
             }
@@ -174,7 +188,8 @@ class BridgeRateLimiter {
         }
     }
 
-    _scheduleDrain(deliverFn) {
+    // W1: 使用 this._deliverFn 而非参数传递
+    _scheduleDrain() {
         if (this._drainTimer) return;
         if (this.queue.length === 0) return;
 
@@ -195,19 +210,23 @@ class BridgeRateLimiter {
             if (this.deliveryTimestamps.length < BRIDGE_MAX_PER_HOUR && elapsedSec >= BRIDGE_MIN_INTERVAL_SEC) {
                 const item = this.queue.shift();
                 console.log(`[RateLimiter] 📤 从队列排出一条脉冲 (队列剩余 ${this.queue.length})`);
-                this._recordDelivery(drainNow);
-                deliverFn(item.message);
+                // W3: drain 也使用 confirm 模式
+                const confirm = () => {
+                    this._recordDelivery(drainNow);
+                };
+                this._deliverFn(item.message, confirm);
             }
 
             if (this.queue.length > 0) {
-                this._scheduleDrain(deliverFn);
+                this._scheduleDrain();
             }
         }, waitMs);
     }
 
+    // M1: ts > cutoff 改为 ts >= cutoff
     _pruneOldTimestamps(now) {
         const cutoff = now - 60 * 60 * 1000;
-        this.deliveryTimestamps = this.deliveryTimestamps.filter(ts => ts > cutoff);
+        this.deliveryTimestamps = this.deliveryTimestamps.filter(ts => ts >= cutoff);
     }
 
     _recordDelivery(now) {
