@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "lif_leak_rate": 0.15,
+  "lif_integration_strength": 3.0,
+  "lif_reset_potential": -1.0,
+  "semantic_trace_strength": 0.8,
+  "semantic_trace_decay_rate": 0.05,
+  "semantic_trace_min_weight": 0.1,
+  "_comment": "Hot-reloadable. Changes take effect within 60 ticks."
+}

@@ -12,7 +12,7 @@ import os
 import json
 import signal
 import sys
-from engine.config import TICK_INTERVAL_SEC, OUTPUT_DIR
+from engine.config import TICK_INTERVAL_SEC, OUTPUT_DIR, MEMORY_CONFIG_PATH
 from engine.engine_loop import MindEngine
 
 # Ensure output directory exists
@@ -135,6 +135,19 @@ class Supervisor:
         except Exception:
             pass
         
+    def _hot_reload_memory_config(self):
+        """Hot-reload MemoryConfig.json into the running Layer 2 instance."""
+        try:
+            with open(MEMORY_CONFIG_PATH, "r") as f:
+                mc = json.load(f)
+            from engine.layer2_impulses import DEFAULT_MEMORY_CONFIG
+            layer2 = self.engine.layer2
+            for key in DEFAULT_MEMORY_CONFIG:
+                if key in mc:
+                    layer2.memory_config[key] = mc[key]
+        except Exception as e:
+            print(f"[Supervisor] MemoryConfig reload skipped: {e}")
+
     def shutdown(self, signum, frame):
         print("\n[Supervisor] Received termination signal, shutting down...")
         self.running = False
@@ -225,6 +238,7 @@ class Supervisor:
                 if total_ticks % 60 == 0:
                     self._track_sensor_changes()
                     self._check_decay()
+                    self._hot_reload_memory_config()
                 
                 layer4 = result["layer4"]
                 
