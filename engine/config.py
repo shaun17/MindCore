@@ -7,6 +7,10 @@ config.py — 全局超参数定义 (Global Hyperparameters)
 
 import numpy as np
 import math
+from datetime import timezone, timedelta
+
+# 引擎时区（北京时间 UTC+8）
+ENGINE_TIMEZONE = timezone(timedelta(hours=8))
 
 # ============================================================
 # 系统级参数

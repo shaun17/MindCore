@@ -16,6 +16,7 @@ import json
 import os
 import numpy as np
 from datetime import datetime
+from engine.config import ENGINE_TIMEZONE
 from engine.config import (
     TOTAL_LAYER2_NODES, TOTAL_LAYER3_NODES,
     PERSONALITY_INIT_WEIGHT, MOOD_DECAY_RATE,
@@ -230,7 +231,7 @@ class Layer3Personality:
         直接修改 weighted 向量并返回。
         """
         mask = np.ones(len(weighted), dtype=np.float64)
-        hour = datetime.now().hour
+        hour = datetime.now(ENGINE_TIMEZONE).hour
         sensors = self._read_sensors()
         body = sensors.get("body", {})
         env = sensors.get("environment", {})

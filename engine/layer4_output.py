@@ -12,6 +12,7 @@ import json
 import time
 import os
 from datetime import datetime
+from engine.config import ENGINE_TIMEZONE
 from engine.config import OUTPUT_DIR, SHORT_TERM_MEMORY_PATH
 
 # mood 调整幅度
@@ -109,7 +110,7 @@ class Layer4Output:
             output_json: 完整的决策输出字典
         """
         self.output_count += 1
-        now = datetime.now()
+        now = datetime.now(ENGINE_TIMEZONE)
 
         if not winners:
             output = {

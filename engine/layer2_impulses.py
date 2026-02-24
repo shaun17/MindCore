@@ -82,7 +82,7 @@ assert len(IMPULSE_NAMES) == TOTAL_LAYER2_NODES, \
 # 纯随机涌现参数 (Stochastic Burst Parameters)
 # ================================================================
 BURST_THRESHOLD = 1.5        # 瞬间爆发阈值 (纯靠噪音随机暴击驱动，synapse 只提供微弱偏置)
-BURST_REFRACTORY_TICKS = 60  # 触发后冷却 60 秒 (同一冲动 1 分钟内不重复)
+BURST_REFRACTORY_TICKS = 600  # 触发后冷却 600 秒 (同一冲动 10 分钟内不重复，防止 burst flooding)
 
 # 噪声耦合：Layer 0 的 3000 个节点如何影响 Layer 2 的 150 个节点
 # 策略：将 3000 个噪声节点分成 150 组，取均值作为该冲动的随机驱动力
