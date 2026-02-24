@@ -12,6 +12,7 @@
 const { spawn } = require('child_process');
 const MindObserver = require('./MindObserver');
 const SensorWriter = require('./SensorWriter');
+const BridgeRateLimiter = require('./BridgeRateLimiter');
 
 // Configuration for OpenClaw integration
 const TARGET_PHONE_OR_GROUP = process.env.OPENCLAW_TARGET || '+1234567890';
@@ -21,6 +22,7 @@ class OpenClawBridge {
     constructor() {
         this.observer = new MindObserver();
         this.sensor = new SensorWriter();
+        this.rateLimiter = new BridgeRateLimiter();
 
         // Listen for new thoughts from the Python Subconscious
         this.observer.on('autonomous_thought', (thoughtData) => {
@@ -42,6 +44,7 @@ class OpenClawBridge {
 
     stop() {
         this.observer.stop();
+        this.rateLimiter.shutdown();
         console.log("[Bridge] 🛑 Bridge Shutdown.");
     }
 
@@ -58,12 +61,21 @@ class OpenClawBridge {
             return;
         }
 
-        this.sendToOpenClaw(prompt);
+        // 通过 5 层频率控制投递
+        const result = this.rateLimiter.attempt(prompt, (msg) => {
+            this._doSendToOpenClaw(msg);
+        });
+
+        if (!result.allowed) {
+            const status = this.rateLimiter.getStatus();
+            console.log(`[Bridge] 🛡️ 频率控制拦截 (原因: ${result.reason}) | 窗口: ${status.deliveriesInWindow}/${status.maxPerHour}/h | 队列: ${status.queueLength}/${status.queueMax}`);
+        }
     }
 
-    sendToOpenClaw(message) {
-        // We wrap the internal state in a directive so the LLM knows it's an internal feeling,
-        // not a user chatting with it.
+    /**
+     * 实际投递到 OpenClaw Gateway（内部方法，由 rateLimiter 回调）
+     */
+    _doSendToOpenClaw(message) {
         const wrappedMessage = `[SYSTEM: The following is your current internal state from your Subconscious Engine. Please react to this and express yourself autonomously in character.]\n\n${message}`;
 
         console.log(`[OpenClaw] 🚀 Dispatching to Gateway...`);
@@ -78,7 +90,6 @@ class OpenClawBridge {
             '--deliver'
         ];
 
-        // Spawn the CLI directly. Ensure we do NOT use shell: true so that complex text args with linebreaks don't break bash parsing.
         const child = spawn(openclawCommand, args, { stdio: 'inherit' });
 
         child.on('error', (err) => {
@@ -88,7 +99,6 @@ class OpenClawBridge {
         child.on('exit', (code) => {
             if (code === 0) {
                 console.log(`[OpenClaw] ✅ Successfully pushed autonomous message.`);
-                // Reset interaction timer since we just "spoke"
                 this.sensor.recordUserInteraction();
             } else {
                 console.error(`[OpenClaw] ⚠️ Exited with code ${code}. Check if Gateway is running or Target is correct.`);
