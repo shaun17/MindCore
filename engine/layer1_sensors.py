@@ -35,47 +35,47 @@ from engine.config import (
 # 节点注册表 (定义 50 个节点的顺序与 JSON 映射)
 # ================================================================
 
-# 身体/生理开关 (50 个) — 莫莫咖（小飞鼠）适配
+# 身体/生理开关 (50 个)
 BODY_KEYS = [
-    "tail_fluffy", "tail_droopy", "ears_perked", "ears_flat", "fur_ruffled",
-    "feeling_cute", "feeling_warm", "feeling_cold", "paws_tingly", "whiskers_twitchy",
-    "overall_fatigue", "high_energy", "feeling_cozy", "feeling_restless", "purring_vibration",
-    "heart_flutter", "tummy_rumble", "heart_racing", "calm_heartbeat", "adrenaline_spike",
-    "full_stomach", "empty_stomach", "thirsty", "craving_rice", "sugar_rush",
-    "sugar_crash", "sugar_high", "snack_craving", "rice_craving", "treat_craving",
-    "sleep_deprived", "well_rested", "post_play_tired", "post_play_high", "yawning",
+    "muscle_soreness", "eye_fatigue", "headache", "back_pain", "neck_stiff",
+    "cold_hands", "heavy_eyelids", "jaw_clenched", "restless_legs", "joint_stiffness",
+    "overall_fatigue", "high_energy", "feverish", "chills", "sweating",
+    "dizziness", "nausea", "heart_racing", "slow_heartbeat", "adrenaline_spike",
+    "full_stomach", "empty_stomach", "thirsty", "dehydrated", "caffeine_high",
+    "sugar_crash", "sugar_high", "protein_craving", "salt_craving", "carb_craving",
+    "sleep_deprived", "well_rested", "post_workout_soreness", "post_workout_high", "yawning",
     "groggy_morning", "insomnia_feeling", "deep_sleep_hangover", "over_slept", "physical_exhaustion",
-    "shallow_breathing", "deep_breathing", "happy_sighing", "sparkly_eyes", "dry_mouth",
-    "sensitive_to_noise", "sensitive_hearing", "light_sensitivity", "smell_food_nearby", "touch_sensitivity"
+    "shallow_breathing", "deep_breathing", "shortness_of_breath", "dry_eyes", "dry_mouth",
+    "tinnitus_ringing", "sensitive_hearing", "light_sensitivity", "smell_sensitivity", "touch_sensitivity"
 ]
 
-# 环境开关 (50 个) — 莫莫咖适配
+# 环境开关 (50 个)
 ENV_KEYS = [
     "is_raining", "is_snowing", "sunny_outside", "cloudy_overcast", "stormy_weather",
     "windy_outside", "foggy_outside", "humid_air", "dry_air", "thunderstorm",
-    "cold_room", "hot_room", "comfortable_temperature", "drafty_breeze", "cozy_nest",
-    "dim_lighting", "bright_lighting", "soft_lamp_glow", "natural_sunlight", "pitch_black",
+    "cold_room", "hot_room", "comfortable_temperature", "drafty_breeze", "stuffy_room",
+    "dim_lighting", "bright_lighting", "fluorescent_lights", "natural_sunlight", "pitch_black",
     "noisy_environment", "quiet_environment", "white_noise_hum", "sudden_loud_noise", "background_music",
     "crowded_place", "alone_at_home", "spacious_room", "cramped_space", "messy_environment",
     "early_morning", "midday", "late_afternoon", "sunset_time", "late_night",
-    "monday_morning", "friday_evening", "weekend", "holiday", "owner_work_hours",
-    "screen_glare", "notification_spam", "offline_peace", "food_nearby", "owner_desk_nearby",
+    "monday_morning", "friday_evening", "weekend", "holiday", "work_hours",
+    "screen_glare", "notification_spam", "offline_peace", "in_transit_moving", "at_desk_sitting",
     "nature_surroundings", "urban_surroundings", "familiar_place", "unfamiliar_place", "fresh_air"
 ]
 
-# 社交/上下文开关 (49 个) — 莫莫咖适配
+# 社交/上下文开关 (49 个)
 SOCIAL_KEYS = [
-    "ignored_long_time", "owner_praised_me", "receiving_pampering", "deep_conversation", "owner_shared_meme",
-    "mentioned_by_name", "friendly_banter", "received_treat", "mutual_understanding", "owner_petting_me",
-    "complimented_cuteness", "invited_to_play", "warm_greeting", "gratitude_received", "inside_joke_shared",
-    "owner_scolded_me", "seen_but_no_reply", "awkward_silence", "interrupted", "owner_being_cold",
-    "rejected_cuddle", "feeling_neglected", "argument_with_owner", "betrayal_sensed", "publicly_embarrassed",
-    "left_out_of_group", "unfairly_blamed", "condescending_tone", "gossiped_about",
-    "small_talk", "owner_online", "group_chat_active", "asked_personal_question", "owner_voice_message",
-    "owner_busy_working", "yoyo_nearby", "stranger_approaching", "background_chatter",
-    "liked_my_post", "unfollowed_me", "typing_indicator_active", "read_receipt_on", "owner_calling",
-    "video_call_started", "emoji_reaction_received", "link_shared_with_me",
-    "missing_owner", "being_smothered", "social_battery_low"
+    "ignored_long_time", "just_praised", "receiving_comfort", "deep_conversation", "shared_meme", 
+    "mentioned_by_name", "friendly_banter", "received_gift", "mutual_understanding", "flirting_received", 
+    "complimented_appearance", "invited_to_event", "warm_greeting", "gratitude_received", "inside_joke_shared", 
+    "just_criticized", "seen_but_no_reply", "awkward_silence", "interrupted", "passive_aggressive_remark",
+    "rejected_proposal", "gaslit_feeling", "argument_escalated", "betrayal_sensed", "publicly_embarrassed",
+    "left_out_of_group", "unfairly_blamed", "condescending_tone", "gossiped_about", 
+    "small_talk", "someone_online", "group_chat_active", "asked_personal_question", "long_voice_message",
+    "professional_email", "formal_meeting", "stranger_eye_contact", "background_chatter", 
+    "liked_my_post", "unfollowed_me", "typing_indicator_active", "read_receipt_on", "voice_call_ringing",
+    "video_call_started", "emoji_reaction_received", "link_shared_with_me", 
+    "missing_someone", "feeling_smothered", "social_battery_low"
 ]
 
 # 带时间戳的特殊节点（用于需求累积和习惯化）
@@ -239,7 +239,7 @@ class Layer1Sensors:
                     output[i] += max(0.0, min(1.0, val))
 
         # ----------------------------------------
-        # 1. 昼夜节律 (Circadian / Time of Day) — 莫莫咖是夜行性小飞鼠，晚上更活跃
+        # 1. 昼夜节律 (Circadian / Time of Day)
         # ----------------------------------------
         if 6 <= hour <= 10:
             set_drive("groggy_morning", 1.0 - abs(hour - 8)/2.0)
@@ -255,15 +255,16 @@ class Layer1Sensors:
             set_drive("natural_sunlight", 0.3)
             
         # --- 睡眠节律：余弦曲线，凌晨2点峰值，上午10点谷值 ---
+        # cos((hour - 2) / 24 * 2π) → 2:00 = 1.0, 14:00 = -1.0
         sleep_raw = math.cos((hour - 2.0) / 24.0 * 2.0 * math.pi)
-        sleepiness = max(0.0, (sleep_raw + 1.0) / 2.0)
+        sleepiness = max(0.0, (sleep_raw + 1.0) / 2.0)  # 归一化到 [0, 1]
         # 午后小低谷 (14:00-15:30)
         afternoon_dip = math.exp(-0.5 * ((hour - 14.5) / 0.8) ** 2) * 0.3
         sleepiness = min(1.0, sleepiness + afternoon_dip)
 
         if sleepiness > 0.3:
             set_drive("sleep_deprived", sleepiness * 0.7)
-            set_drive("ears_flat", sleepiness * 0.6)
+            set_drive("heavy_eyelids", sleepiness * 0.6)
             set_drive("overall_fatigue", sleepiness * 0.5)
         if sleepiness > 0.5:
             set_drive("yawning", sleepiness * 0.5)
@@ -283,13 +284,15 @@ class Layer1Sensors:
         # 2. 生理波动 (Biological Oscillators) — 基于真实时钟
         # ----------------------------------------
 
-        # --- 饥饿节律：三餐制 (8:00, 12:30, 18:30 为饭点) — 莫莫咖爱吃！ ---
-        meal_times = [8.0, 12.5, 18.5]
+        # --- 饥饿节律：三餐制 (8:00, 12:30, 18:30 为饭点) ---
+        # 饭前1.5-2小时开始饿，饭后不饿，用三个高斯峰叠加
+        meal_times = [8.0, 12.5, 18.5]  # 三餐时间点
         hungry_val = 0.0
         for mt in meal_times:
+            # 饭前饿：峰值在饭点前1小时，sigma=1.5小时
             dist = abs(hour - mt)
             if dist > 12:
-                dist = 24 - dist
+                dist = 24 - dist  # 跨午夜
             hungry_val = max(hungry_val, math.exp(-0.5 * ((dist + 1.0) / 1.5) ** 2))
 
         # 时间戳衰减：如果最近吃过饭，压低饥饿值
@@ -302,7 +305,7 @@ class Layer1Sensors:
                     meal_suppression = 1.0 - math.exp(-0.5 * (hours_since_meal / 1.5) ** 2)
                     hungry_val *= meal_suppression
             except (ValueError, TypeError):
-                pass
+                pass  # 时间戳无效，忽略，退回纯节律
 
         full_idx = all_keys_dict.get("full_stomach")
         empty_idx = all_keys_dict.get("empty_stomach")
@@ -312,10 +315,10 @@ class Layer1Sensors:
         if not is_full:
             set_drive("empty_stomach", hungry_val * 0.8)
         if not is_empty and hungry_val > 0.6:
-            set_drive("rice_craving", 0.6)  # 莫莫咖爱白米饭！
-            set_drive("snack_craving", 0.4)
+            set_drive("carb_craving", 0.5)
 
-        # --- 口渴节律 ---
+        # --- 口渴节律：基于真实时钟，白天渴得多 ---
+        # 10:00, 14:00, 17:00, 21:00 四个小波峰
         thirst_times = [10.0, 14.0, 17.0, 21.0]
         thirsty_val = 0.0
         for tt in thirst_times:
@@ -328,24 +331,24 @@ class Layer1Sensors:
         if thirsty_val > 0.5:
             set_drive("dry_mouth", 0.4)
 
-        # 呼吸与小动作 (分钟级循环) — 莫莫咖的尾巴和耳朵
+        # 呼吸与微小动作 (分钟级循环)
         breath_val = (math.sin(time_elapsed / 60.0 * (2 * math.pi / 5.0)) + 1.0) / 2.0
         set_drive("shallow_breathing", breath_val * 0.3)
         set_drive("deep_breathing", (1.0 - breath_val) * 0.3)
         
         fidget_val = (math.sin(time_elapsed / 60.0 * (2 * math.pi / 12.0)) + 1.0) / 2.0
-        set_drive("tail_fluffy", fidget_val * 0.4)
-        set_drive("whiskers_twitchy", fidget_val * 0.2)
-        set_drive("ears_perked", 0.3)
+        set_drive("restless_legs", fidget_val * 0.3)
+        set_drive("jaw_clenched", fidget_val * 0.2)
+        set_drive("joint_stiffness", 0.1)
 
         # ----------------------------------------
-        # 3. 基础心理防线感知 (Background Constants) — 莫莫咖的日常底色
+        # 3. 基础心理防线感知 (Background Constants)
         # ----------------------------------------
         set_drive("background_chatter", 0.15)
         set_drive("white_noise_hum", 0.25)
         set_drive("familiar_place", 0.6)
-        set_drive("feeling_cute", 0.5)  # 莫莫咖总觉得自己很可爱
-        set_drive("cozy_nest", 0.4)     # 窝里暖暖的
+        
+        # (社交电量已移除，等有社交事件追踪再做)
 
     def get_active_sensors(self) -> list:
         """返回当前激活的传感器名称列表（用于调试）。"""

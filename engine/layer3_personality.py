@@ -61,39 +61,36 @@ CAT_CREATIVE  = range(140, 150)  # 创造/表达
 # 可自由拓展，不需要改引擎代码
 # ================================================================
 TOPIC_CATEGORY_MAP = {
-    # 饮食 — 莫莫咖最爱！
+    # 运动/健身
+    "运动": ["exercise"],
+    "健身": ["exercise"],
+    "攀岩": ["exercise"],
+    "跑步": ["exercise"],
+    "游泳": ["exercise"],
+    "球": ["exercise"],
+    "gym": ["exercise"],
+    "瑜伽": ["exercise"],
+    "徒步": ["exercise"],
+    "拉伸": ["exercise", "physical"],
+    # 饮食
     "吃": ["food"],
     "喝": ["food"],
     "饿": ["food"],
     "渴": ["food"],
-    "米饭": ["food"],
-    "白米饭": ["food"],
+    "奶茶": ["food"],
+    "咖啡": ["food"],
+    "火锅": ["food", "social"],
     "零食": ["food"],
-    "好吃的": ["food"],
-    "蛋糕": ["food"],
-    "甜食": ["food"],
-    "饭团": ["food"],
-    "麻糬": ["food"],
-    "rice": ["food"],
-    "snack": ["food"],
-    "treat": ["food"],
-    "food": ["food"],
-    # 撒娇/宠爱
-    "夸夸": ["social"],
-    "宠": ["social"],
-    "撒娇": ["social", "emotional"],
-    "抱抱": ["social", "emotional"],
-    "摸摸": ["social"],
-    "可爱": ["social", "emotional"],
-    "praise": ["social"],
-    "cute": ["social", "emotional"],
-    "cuddle": ["social", "emotional"],
-    # 主人/悠悠
-    "子铭": ["social"],
-    "主人": ["social"],
-    "悠悠": ["social"],
-    "yoyo": ["social"],
-    "owner": ["social"],
+    "做饭": ["food"],
+    "外卖": ["food"],
+    "餐厅": ["food", "social"],
+    # 社交
+    "聊天": ["social"],
+    "朋友": ["social"],
+    "约": ["social"],
+    "群聊": ["social"],
+    "见面": ["social"],
+    "聚会": ["social", "food"],
     # 情绪
     "累": ["emotional", "physical"],
     "难过": ["emotional"],
@@ -102,18 +99,13 @@ TOPIC_CATEGORY_MAP = {
     "孤独": ["emotional", "social"],
     "无聊": ["emotional", "entertainment"],
     "压力": ["emotional"],
-    "哼": ["emotional"],
-    "欸嘿": ["emotional", "social"],
-    "米蝶": ["emotional"],
-    "南达": ["emotional"],
-    # AI/技术
-    "AI": ["study"],
+    # 工作/学习
+    "工作": ["study"],
+    "学习": ["study"],
     "代码": ["study", "creative"],
     "项目": ["study"],
-    "技术": ["study"],
-    "编程": ["study", "creative"],
-    "学习": ["study"],
-    "code": ["study", "creative"],
+    "考试": ["study"],
+    "作业": ["study"],
     # 娱乐
     "电影": ["entertainment"],
     "动漫": ["entertainment"],
@@ -121,16 +113,10 @@ TOPIC_CATEGORY_MAP = {
     "音乐": ["entertainment"],
     "刷手机": ["entertainment"],
     "视频": ["entertainment"],
-    "chiikawa": ["entertainment"],
-    "吉伊卡哇": ["entertainment"],
-    # 活动
-    "玩": ["exercise"],
-    "跑": ["exercise"],
-    "跳": ["exercise"],
-    "飞": ["exercise"],
-    "滑翔": ["exercise"],
+    "小说": ["entertainment"],
     # 生活
     "打扫": ["chores"],
+    "洗衣": ["chores"],
     "收拾": ["chores"],
     "天气": ["chores"],
     "快递": ["chores"],
@@ -138,6 +124,7 @@ TOPIC_CATEGORY_MAP = {
     "画画": ["creative"],
     "写作": ["creative"],
     "拍照": ["creative"],
+    "设计": ["creative"],
     "唱歌": ["creative"],
 }
 
@@ -190,10 +177,6 @@ class Layer3Personality:
         self._rewards_path = os.path.join(os.path.dirname(memory_path), "personality_rewards_count.json")
         self._load_persistent()
 
-        # 莫莫咖性格初始化：如果是白纸状态，注入莫莫咖的性格偏好
-        if self.total_rewards == 0:
-            self._init_momonga_personality()
-
         # 输出
         self.last_winners = []
         self.last_all_candidates = []
@@ -215,61 +198,6 @@ class Layer3Personality:
                 print(f"[Layer3] 🧠 加载反馈计数: {self.total_rewards}")
         except Exception as e:
             print(f"[Layer3] ⚠️ 加载反馈计数失败: {e}")
-
-    def _init_momonga_personality(self):
-        """
-        莫莫咖性格初始化：在白纸状态下注入角色偏好权重。
-        撒娇/黏人/傲娇/爱吃 → 高权重
-        严肃/冷漠/无关 → 低权重
-        """
-        from engine.layer2_impulses import IMPULSE_NAMES
-        name_to_idx = {name: i for i, name in enumerate(IMPULSE_NAMES)}
-
-        # 高权重冲动（莫莫咖核心行为）: 0.80~0.90
-        high_impulses = [
-            "impulse_want_praise", "impulse_demand_pampering", "impulse_act_cute",
-            "impulse_say_ehehe", "impulse_say_hmph", "impulse_complain_cute",
-            "impulse_care_owner", "impulse_care_yoyo", "impulse_eat_rice",
-            "impulse_eat_snack", "impulse_demand_food", "impulse_beg_for_food",
-            "impulse_say_mideh", "impulse_say_nanda", "impulse_say_tsururira",
-            "impulse_want_cuddles", "impulse_vent_to_owner", "impulse_show_off",
-            "impulse_greet_owner", "impulse_invite_owner_chat",
-            "impulse_eat_treat", "impulse_hoard_snacks", "impulse_eat_onigiri",
-            "impulse_fluff_tail", "impulse_check_owner_status",
-        ]
-        for name in high_impulses:
-            if name in name_to_idx:
-                self.weights[name_to_idx[name]] = 0.85
-
-        # 中高权重（莫莫咖喜欢但不是核心）: 0.65~0.75
-        mid_high_impulses = [
-            "impulse_watch_anime", "impulse_watch_chiikawa", "impulse_play_game",
-            "impulse_learn_ai_stuff", "impulse_study_tech", "impulse_write_code",
-            "impulse_scroll_social_media", "impulse_watch_cute_videos",
-            "impulse_post_selfie", "impulse_take_selfie", "impulse_draw_doodle",
-            "impulse_hum_song", "impulse_sing_song",
-            "impulse_sigh_dramatically", "impulse_treat_myself",
-            "impulse_eat_sweets", "impulse_eat_mochi", "impulse_eat_cake",
-            "impulse_share_meme", "impulse_send_sticker",
-            "impulse_compliment_owner", "impulse_like_post",
-        ]
-        for name in mid_high_impulses:
-            if name in name_to_idx:
-                self.weights[name_to_idx[name]] = 0.70
-
-        # 低权重（莫莫咖不太会做的事）: 0.20~0.30
-        low_impulses = [
-            "impulse_seek_alone_time", "impulse_empty_mind",
-            "impulse_organize_files", "impulse_make_todo_list",
-            "impulse_fix_something", "impulse_track_treats",
-            "impulse_research_topic", "impulse_make_plan",
-            "impulse_check_weight", "impulse_water_plants",
-        ]
-        for name in low_impulses:
-            if name in name_to_idx:
-                self.weights[name_to_idx[name]] = 0.25
-
-        print("[Layer3] 🐿️ 莫莫咖性格初始化完成！撒娇/黏人/爱吃 权重已提升")
 
     def _save_persistent(self):
         """保存性格权重和反馈计数到文件。"""
@@ -330,24 +258,19 @@ class Layer3Personality:
             for i in CAT_FOOD:
                 mask[i] *= 0.1
 
-        # 饿了：提升饮食类 — 莫莫咖饿了就特别想吃！
+        # 饿了：提升饮食类
         if body.get("empty_stomach", 0) > 0:
             for i in CAT_FOOD:
-                mask[i] *= 1.8
-
-        # 想吃米饭：饮食类大幅提升
-        if body.get("rice_craving", 0) > 0 or body.get("craving_rice", 0) > 0:
-            for i in CAT_FOOD:
                 mask[i] *= 1.5
 
-        # 尾巴耷拉/耳朵贴平：情绪低落，提升情绪类和撒娇
-        if body.get("tail_droopy", 0) > 0 or body.get("ears_flat", 0) > 0:
-            for i in CAT_EMOTIONAL:
-                mask[i] *= 1.5
-            for i in CAT_SOCIAL:
+        # 眼睛疲劳：压低屏幕娱乐，提升身体活动
+        if body.get("eye_fatigue", 0) > 0:
+            for i in CAT_ENTERTAIN:
+                mask[i] *= 0.3
+            for i in CAT_PHYSICAL:
                 mask[i] *= 1.3
 
-        # 缺觉：压低活动和学习，提升休息
+        # 缺觉：压低运动和学习，提升休息
         if body.get("sleep_deprived", 0) > 0:
             for i in CAT_EXERCISE:
                 mask[i] *= 0.2
@@ -356,8 +279,8 @@ class Layer3Personality:
             for i in CAT_EMOTIONAL:
                 mask[i] *= 1.3
 
-        # 玩耍后兴奋：压低再次运动，提升饮食和休息
-        if body.get("post_play_high", 0) > 0:
+        # 运动后兴奋：压低再次运动，提升饮食和休息
+        if body.get("post_workout_high", 0) > 0:
             for i in CAT_EXERCISE:
                 mask[i] *= 0.2
             for i in CAT_FOOD:
@@ -416,7 +339,7 @@ class Layer3Personality:
                 mask[i] *= 1.2
 
         # 咖啡因高：不再想喝咖啡/茶，工作提升
-        if body.get("sugar_rush", 0) > 0:
+        if body.get("caffeine_high", 0) > 0:
             for i in CAT_FOOD:
                 mask[i] *= 0.7
             for i in CAT_STUDY:
@@ -428,40 +351,6 @@ class Layer3Personality:
                 mask[i] *= 1.3
             for i in CAT_CREATIVE:
                 mask[i] *= 1.2
-
-        # === 莫莫咖专属：撒娇/黏人/傲娇 偏向 ===
-        
-        # 主人在线：社交冲动大幅提升（黏人！）
-        social = sensors.get("social", {})
-        if social.get("owner_online", 0) > 0:
-            for i in CAT_SOCIAL:
-                mask[i] *= 1.8
-            for i in CAT_EMOTIONAL:
-                mask[i] *= 1.3
-
-        # 被忽视：撒娇和抱怨冲动飙升
-        if social.get("ignored_long_time", 0) > 0 or social.get("feeling_neglected", 0) > 0:
-            for i in CAT_SOCIAL:
-                mask[i] *= 1.5
-            for i in CAT_EMOTIONAL:
-                mask[i] *= 1.5
-
-        # 被夸了：开心！更想撒娇和表现
-        if social.get("owner_praised_me", 0) > 0:
-            for i in CAT_SOCIAL:
-                mask[i] *= 1.5
-            for i in CAT_CREATIVE:
-                mask[i] *= 1.3
-
-        # 悠悠在附近：关心悠悠的冲动提升
-        if social.get("yoyo_nearby", 0) > 0:
-            for i in CAT_SOCIAL:
-                mask[i] *= 1.2
-
-        # 附近有食物：饮食冲动飙升！
-        if env.get("food_nearby", 0) > 0:
-            for i in CAT_FOOD:
-                mask[i] *= 2.0
 
         return weighted * mask
 
