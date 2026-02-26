@@ -114,6 +114,18 @@ pm2 logs
 
 `data/ShortTermMemory.json` 保存最近 5 条对话话题。话题关键词会自动影响相关冲动的触发概率（2 小时半衰期自然衰减）。
 
+### LIF 连续记忆配置
+
+`data/MemoryConfig.json` 用于控制 LIF 膜电位与语义痕迹（冲动的连续性/话题连贯性）。该文件支持热加载（每 60 tick 生效），无需重启。
+
+- `enabled`: 开关，false 时退回“纯瞬时骰子”模式
+- `lif_leak_rate`: 膜电位泄露速度，越大越容易“忘记”
+- `lif_integration_strength`: 积分强度，越大越容易触发
+- `lif_reset_potential`: 触发后重置电位，越负冷却越久
+- `semantic_trace_strength`: 语义扩散强度，越大越连贯
+- `semantic_trace_decay_rate`: 语义痕迹衰减速度，越大越快消散
+- `semantic_trace_min_weight`: 语义矩阵的最小保留阈值，小关联会被过滤
+
 ## 📁 项目结构
 
 ```

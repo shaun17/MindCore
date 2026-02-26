@@ -128,6 +128,18 @@ Edit `data/Sensor_State.json` to manually set current body/environment/social st
 
 `data/ShortTermMemory.json` stores the 5 most recent conversation topics. Topic keywords automatically influence related impulse firing probability (2-hour half-life natural decay).
 
+### LIF Continuity Config
+
+`data/MemoryConfig.json` controls LIF membrane + semantic trace (impulse continuity/topic coherence). It is hot-reloadable (takes effect within 60 ticks) without restart.
+
+- `enabled`: toggle; false falls back to pure instant dice
+- `lif_leak_rate`: membrane leak rate; higher = more forgetful
+- `lif_integration_strength`: integration strength; higher = easier to trigger
+- `lif_reset_potential`: reset potential after firing; more negative = longer cooldown
+- `semantic_trace_strength`: semantic spread strength; higher = more coherent
+- `semantic_trace_decay_rate`: semantic trace decay; higher = faster fade
+- `semantic_trace_min_weight`: minimum semantic edge weight to keep
+
 ## 📁 Project Structure
 
 ```

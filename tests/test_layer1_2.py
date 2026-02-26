@@ -133,7 +133,11 @@ class TestLayer2:
         assert np.sum(out > 0) <= 5, f"Too many fires on zero input: {np.sum(out > 0)}"
 
     def test_strong_input_fires(self):
-        """持续强输入应最终突破阈值触发冲动。"""
+        """持续强输入应最终突破阈值触发冲动。
+
+        With the LIF membrane model, the node accumulates potential over ticks.
+        We allow up to 60 ticks to ensure reliable probabilistic firing.
+        """
         layer2 = Layer2Impulses()
         # 创建一个确定性的强突触矩阵
         synapse = np.zeros((TOTAL_LAYER1_NODES, TOTAL_LAYER2_NODES))
@@ -145,15 +149,20 @@ class TestLayer2:
         noise = np.zeros(TOTAL_LAYER0_NODES)
 
         fired_ever = False
-        for _ in range(10):
+        for _ in range(60):
             out = layer2.tick(sensor, noise)
             if out[0] > 0:
                 fired_ever = True
                 break
-        assert fired_ever, "Strong input should trigger impulse within 10 ticks"
+        assert fired_ever, "Strong input should trigger impulse within 60 ticks"
 
     def test_refractory_period(self):
-        """触发后应进入不应期，不会立即再次触发。"""
+        """触发后应进入不应期，不会立即再次触发。
+
+        With the LIF membrane model, the membrane needs several ticks to
+        accumulate to threshold. We first tick until a fire occurs, then
+        verify the node enters refractory (cannot fire again immediately).
+        """
         layer2 = Layer2Impulses()
         synapse = np.zeros((TOTAL_LAYER1_NODES, TOTAL_LAYER2_NODES))
         synapse[0, 0] = 5.0
@@ -163,13 +172,18 @@ class TestLayer2:
         sensor[0] = 1.0
         noise = np.zeros(TOTAL_LAYER0_NODES)
 
-        # 第一次应触发
-        out1 = layer2.tick(sensor, noise)
-        assert out1[0] > 0, "Should fire on strong input"
+        # LIF膜电位需要积累几个tick才能超过阈值
+        fired_once = False
+        for _ in range(20):
+            out = layer2.tick(sensor, noise)
+            if out[0] > 0:
+                fired_once = True
+                break
+        assert fired_once, "Should fire within 20 ticks on strong continuous input"
 
-        # 然后应进入不应期
-        out2 = layer2.tick(sensor, noise)
-        assert out2[0] == 0, "Should be in refractory period"
+        # 触发后应立即进入不应期
+        out_after = layer2.tick(sensor, noise)
+        assert out_after[0] == 0, "Should be in refractory period immediately after firing"
 
     def test_mood_modulates_threshold(self):
         """负面心境应使负面冲动更容易触发。"""
