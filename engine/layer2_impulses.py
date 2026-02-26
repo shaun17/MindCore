@@ -86,7 +86,7 @@ assert len(IMPULSE_NAMES) == TOTAL_LAYER2_NODES, \
 # Stochastic Burst Parameters
 # ================================================================
 BURST_THRESHOLD = 1.5        # Instant burst threshold
-BURST_REFRACTORY_TICKS = 60  # Refractory period after firing (seconds)
+BURST_REFRACTORY_TICKS = 600  # Refractory period after firing (seconds)
 
 NOISE_GROUP_SIZE = TOTAL_LAYER0_NODES // TOTAL_LAYER2_NODES
 
